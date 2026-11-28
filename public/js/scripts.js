@@ -14,11 +14,12 @@ const TIMEOUT_MS = 3000;
 function packBars(bars) {
   const n = bars.length;
   const data = {
-    time: new Float64Array(n), open: new Float64Array(n), high: new Float64Array(n),
+    time: new Float64Array(n), utcTime: new Float64Array(n), open: new Float64Array(n), high: new Float64Array(n),
     low: new Float64Array(n), close: new Float64Array(n), volume: new Float64Array(n),
   };
   for (let i = 0; i < n; i++) {
     const b = bars[i];
+    data.utcTime[i] = Number.isFinite(b.utcTime) ? b.utcTime : NaN;
     data.time[i] = b.time; data.open[i] = b.open; data.high[i] = b.high;
     data.low[i] = b.low; data.close[i] = b.close; data.volume[i] = b.volume;
   }

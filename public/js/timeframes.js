@@ -151,7 +151,7 @@ export function yahooPlan(tf) {
 // ---------------------------------------------------------------------------
 
 /** Groups time-sorted bars by bucket(time) → bucket start. */
-export function groupBars(bars, bucket) {
+export function groupBars(bars, bucket, utcAt = null) {
   const out = [];
   let cur = null;
   for (const b of bars) {
@@ -163,6 +163,8 @@ export function groupBars(bars, bucket) {
       cur.volume += b.volume;
     } else {
       cur = { time: t, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume };
+      // Keep old bars unchanged; UTC-aware feeds retain the bucket's instant, not its first trade.
+      if (Number.isFinite(b.utcTime)) cur.utcTime = utcAt ? utcAt(t, b) : b.utcTime + t - b.time;
       out.push(cur);
     }
   }
@@ -226,7 +228,7 @@ export function guessSessionOpen(bars) {
  * day's start when that's earlier (history cut mid-day, 24-hour markets), and a first bar
  * missing its start is dropped.
  */
-export function aggregateSessions(bars, size, { anchor = null, trimFirst = !anchor } = {}) {
+export function aggregateSessions(bars, size, { anchor = null, trimFirst = !anchor, utcAt = null } = {}) {
   if (!bars.length) return [];
   const anchors = new Map(); // day number → its first bar's time
   for (const b of bars) {
@@ -243,7 +245,7 @@ export function aggregateSessions(bars, size, { anchor = null, trimFirst = !anch
     const a = anchor?.(t) ?? anchors.get(Math.floor(t / DAY));
     return a + Math.floor((t - a) / size) * size;
   };
-  const out = groupBars(bars, bucket);
+  const out = groupBars(bars, bucket, utcAt);
   if (trimFirst && out.length > 1 && out[0].time < bars[0].time) out.shift();
   return out;
 }

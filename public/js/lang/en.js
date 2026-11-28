@@ -1553,7 +1553,7 @@ export default {
   'ed.deleted': 'Deleted “{name}”.',
   'ed.doc.structure': 'Structure',
   'ed.doc.data': 'Data (arrays, one value per bar, oldest first)',
-  'ed.doc.dataText': '{series}, <code>n</code> = number of bars, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Use normal JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>.',
+  'ed.doc.dataText': '{series}, <code>n</code> = number of bars, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. <code>time</code> is chart-offset seconds, not UTC. Read-only <code>time_utc</code> is UTC epoch seconds for date/time and time-zone calculations. Plot coordinates and strategy report times still use chart time. Source UTC is retained when available; Twelve Data local strings use historical IANA rules (earlier instant for a repeated hour). Legacy bars without source UTC use the feed offset, or zero when missing; a current offset alone cannot recover historical DST. Use normal JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>.',
   'ed.doc.inputs': 'Inputs (shown in the indicator\'s settings)',
   'ed.doc.inputsText': '<code>input(title, 14)</code> number · <code>input(title, true)</code> checkbox · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> list. Options: <code>min max step</code>.',
   'ed.doc.output': 'Output',

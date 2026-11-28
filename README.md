@@ -366,9 +366,11 @@ marker(ta.crossunder(fast, slow), { position: 'above', shape: 'down', color: '#F
 | `fill(a, b, { color })` | Shades between two plots (ids from `plot`) or two numbers. |
 | `marker(conditions, { position, shape, color, text })` | A marker on every bar where the condition is true. `position`: `above`/`below`; `shape`: `up`, `down`, `circle`, `square`. |
 | `log(...values)` | Prints to the editor's console. |
-| Data | `open high low close volume time hl2 hlc3 ohlc4 bar_index`, `n` (bar count), `symbol`, `timeframe.seconds`, `timeframe.intraday`. |
+| Data | `open high low close volume time time_utc hl2 hlc3 ohlc4 bar_index`, `n` (bar count), `symbol`, `timeframe.seconds`, `timeframe.intraday`. `time` contains chart-offset seconds (the chart's wall-clock coordinates, not UTC). The read-only array `time_utc` contains real UTC epoch seconds for date/time and IANA time-zone calculations; do not add the chart offset again. Existing `time`, plotting coordinates and strategy report times are unchanged. |
 | `ta.*` | `sma ema wma rma hma dema tema alma kama zlema t3 mcginley vidya trima vwma linreg linregSlope stdev sum cum highest lowest change mom roc shift rsi cci macd bb stoch ppo kst stc zscore percentrank streak laguerreRsi connorsRsi rvi er vhf pfe ulcer stderrBands crossover crossunder cross pivothigh pivotlow`, plus bar-based `atr tr mfi obv wpr vwap psar dmi supertrend atrp eom nvi pvi qstick imi massIndex chaikinVolatility alligator chandelier chandeKroll ssl rwi elderRay smi rvgi squeeze klinger vwmacd starc vwapBands`. |
 | Helpers | `na`, `nz(x, 0)`, `add sub mul div max min` (arrays or numbers), `iff(cond, a, b)`, `rgba(hex, alpha)`, and all of `Math`. |
+
+UTC provenance: Yahoo retains its original epoch timestamps, including historical summer/winter offsets; crypto retains the exchange's UTC bucket times. Twelve Data provides only local date/time strings: UTC is derived with historical IANA rules, choosing the **earlier** instant in an ambiguous fall-back hour (a nonexistent spring-forward time uses the preceding day's offset). Such source strings cannot uniquely identify both occurrences of a repeated hour. Legacy/synthetic bars without retained UTC fall back to `time - ctx.tzOffset`, with a missing/non-finite offset treated as zero; this fallback cannot reconstruct historical DST from a current offset alone.
 
 **How scripts run:**
 - **Isolated:**

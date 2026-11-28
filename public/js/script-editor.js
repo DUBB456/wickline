@@ -9,7 +9,7 @@ const KEYWORDS = new Set(['const', 'let', 'var', 'function', 'return', 'if', 'el
   'true', 'false', 'null', 'undefined', 'NaN', 'break', 'continue', 'typeof', 'switch', 'case', 'default', 'do',
   'try', 'catch', 'finally', 'throw', 'Infinity']);
 const API = new Set(['strategy', 'indicator', 'input', 'plot', 'hline', 'fill', 'marker', 'log', 'ta', 'open', 'high', 'low', 'close',
-  'volume', 'time', 'hl2', 'hlc3', 'ohlc4', 'bar_index', 'n', 'na', 'nz', 'add', 'sub', 'mul', 'div', 'max', 'min',
+  'volume', 'time', 'time_utc', 'hl2', 'hlc3', 'ohlc4', 'bar_index', 'n', 'na', 'nz', 'add', 'sub', 'mul', 'div', 'max', 'min',
   'iff', 'rgba', 'timeframe', 'symbol', 'Math']);
 
 function highlight(code) {
@@ -50,7 +50,7 @@ export const API_DOCS = `
 const len = input('Length', 14, { min: 1, max: 200 })
 plot(ta.rsi(close, len), { title: 'RSI', color: '#7E57C2' })</pre>
 <h4>${t('ed.doc.data')}</h4>
-<p>${t('ed.doc.dataText', { series: codeHtml('open high low close volume time hl2 hlc3 ohlc4 bar_index') })}</p>
+<p>${t('ed.doc.dataText', { series: codeHtml('open high low close volume time time_utc hl2 hlc3 ohlc4 bar_index') })}</p>
 <h4>${t('ed.doc.inputs')}</h4>
 <p>${t('ed.doc.inputsText')}</p>
 <h4>${t('ed.doc.output')}</h4>
@@ -297,7 +297,7 @@ export class ScriptEditor {
     const view = this.getView();
     const bars = view?.bars?.length ? view.bars : sampleBars();
     try {
-      const res = await engine().run(this.text.value, bars, {}, { tfSec: view?.tf?.sec || 3600, symbol: view?.state?.symbol || '' }, this.current);
+      const res = await engine().run(this.text.value, bars, {}, { tfSec: view?.tf?.sec || 3600, symbol: view?.state?.symbol || '', tzOffset: view?.bars?.length ? view.meta?.tzOffset : 0 }, this.current);
       for (const l of res.logs || []) this.print('log', l);
       const parts = [t('ed.plots', { n: res.plots.length })];
       if (res.markers.length) parts.push(t('ed.markers', { n: res.markers.length }));
