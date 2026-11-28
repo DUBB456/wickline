@@ -127,7 +127,7 @@ if (!process.versions.electron) {
         check('color selection recalculates marker color immediately', await run('probeEntry().inst.params.in0 === "#16a085" && probeEntry().markerData.every(m => m.color === "#16a085")'));
         check('color selection also recalculates plot color', await run('probeEntry().series[0].api.options().color === "#16a085"'));
         check('script color changes do not alter built-in colors', await run('builtin.inst.colors.ma === "#9955cc"'));
-        await until('JSON.parse(localStorage.getItem("wickline.workspace")).charts.some(c => c.indicators.some(i => i.scriptId === "e2e-color-probe" && i.params.in0 === "#16a085"))');
+        await until('JSON.parse(localStorage.getItem("wickline.workspace"))?.charts?.some(c => c.indicators.some(i => i.scriptId === "e2e-color-probe" && i.params.in0 === "#16a085"))');
         check('the workspace persists the selected script color', await run('JSON.parse(localStorage.getItem("wickline.workspace")).charts.some(c => c.indicators.some(i => i.scriptId === "e2e-color-probe" && i.params.in0 === "#16a085"))'));
         for (const saved of ['Dark', 'Light', '\"><img src=x onerror=alert(1)>']) {
           await run(`probeEntry().inst.params.in0 = ${JSON.stringify(saved)}; v.computeAndSet(probeEntry())`);
@@ -164,7 +164,7 @@ if (!process.versions.electron) {
           await capture('bar-count-native-color-control');
           if (!preview) await run('probeEntry().row.querySelector("[data-act=eye]").click()');
         }
-        await wait(250);
+        await until('JSON.parse(localStorage.getItem("wickline.workspace"))?.charts?.some(c => c.indicators.some(i => i.scriptId === "e2e-color-probe" && i.params.in0 === "#123abc"))');
       }
       check('no application console errors', errors.length === 0);
       session.defaultSession.flushStorageData();

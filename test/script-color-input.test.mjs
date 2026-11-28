@@ -164,6 +164,21 @@ test('ordinary text, selects, numbers and bools preserve inference, values and o
   assert.deepEqual(success(mixedScript, params).clean.inputs, r.clean.inputs);
 });
 
+test('an eleven-input script retains its in7 color slot and all other saved parameters', () => {
+  const code = `for (let i = 0; i < 11; i++) {
+    if (i === 7) log(input('Label color', '#000000', { type: 'color' }));
+    else input('Setting ' + i, i, { min: 0, max: 100 });
+  }`;
+  const saved = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`in${i}`, i === 7 ? '#AbCdEf' : i + 1]));
+  const r = success(code, saved);
+  assert.equal(r.clean.inputs.length, 11);
+  assert.equal(r.clean.inputs[7].key, 'in7');
+  assert.equal(r.clean.inputs[7].type, 'color');
+  assert.equal(r.clean.inputs[7].def, '#000000');
+  assert.deepEqual(coerceParams(saved, r.clean.inputs), { ...saved, in7: '#abcdef' });
+  assert.equal(r.clean.logs[0], '#abcdef');
+});
+
 test('legacy coercion still clamps numbers, bounds text, checks selects and accepts only boolean bools', () => {
   const specs = success(mixedScript).clean.inputs;
   const result = coerceParams({ in0: 'x'.repeat(5000), in1: EVIL, in2: 200, in3: 'Dark', in4: 'false', in5: EVIL, in99: 'stale' }, specs);
