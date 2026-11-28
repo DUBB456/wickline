@@ -1553,7 +1553,7 @@ export default {
   'ed.doc.data': '数据（数组，每根K线一个值，从旧到新）',
   'ed.doc.dataText': '{series}，<code>n</code> = K线数量，<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。可使用普通 JavaScript：<code>close.map((c, i) =&gt; c - open[i])</code>。',
   'ed.doc.inputs': '输入（显示在指标设置中）',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> 数字 · <code>input(title, true)</code> 复选框 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 列表。选项：<code>min max step</code>。',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> 颜色选择器 · <code>input(title, 14)</code> 数字 · <code>input(title, true)</code> 复选框 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 列表。选项：<code>min max step</code>。',
   'ed.doc.output': '输出',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style：<code>line</code>、<code>histogram</code>、<code>dots</code>、<code>step</code>。<code>color</code> 可以是一种颜色，也可以是为每根K线给出颜色的数组或函数。返回一个 id，供 <code>fill</code> 使用。',
   'ed.doc.levels': '<code>hline(70, { color })</code> 水平线 · <code>fill(a, b, { color })</code> 在两个绘图（或两个数值）之间填充 · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> 在条件为真的每根K线上做标记 · <code>log(...)</code> 输出到此控制台。',

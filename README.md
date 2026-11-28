@@ -360,7 +360,7 @@ marker(ta.crossunder(fast, slow), { position: 'above', shape: 'down', color: '#F
 | | |
 | --- | --- |
 | `indicator(name, { overlay, precision, shortName })` | Name the script. `overlay: true` draws on the price chart, otherwise it gets its own pane. |
-| `input(title, default, { min, max, step, options })` | A setting shown in the indicator's settings: number, `true`/`false`, or a list with `options`. Returns its current value. |
+| `input(title, default, { min, max, step, options, type })` | A setting shown in the indicator's settings: number, `true`/`false`, text, a list with `options`, or a color picker with `type: 'color'`. Returns its current value. |
 | `plot(values, { title, color, style, width })` | Draws a series. `style`: `line`, `histogram`, `dots`, `step`. `color` can be one color, an array with a color per bar, or `(i, value) => color`. Returns an id for `fill`. |
 | `hline(price, { color })` | A dashed horizontal level. |
 | `fill(a, b, { color })` | Shades between two plots (ids from `plot`) or two numbers. |
@@ -369,6 +369,8 @@ marker(ta.crossunder(fast, slow), { position: 'above', shape: 'down', color: '#F
 | Data | `open high low close volume time hl2 hlc3 ohlc4 bar_index`, `n` (bar count), `symbol`, `timeframe.seconds`, `timeframe.intraday`. |
 | `ta.*` | `sma ema wma rma hma dema tema alma kama zlema t3 mcginley vidya trima vwma linreg linregSlope stdev sum cum highest lowest change mom roc shift rsi cci macd bb stoch ppo kst stc zscore percentrank streak laguerreRsi connorsRsi rvi er vhf pfe ulcer stderrBands crossover crossunder cross pivothigh pivotlow`, plus bar-based `atr tr mfi obv wpr vwap psar dmi supertrend atrp eom nvi pvi qstick imi massIndex chaikinVolatility alligator chandelier chandeKroll ssl rwi elderRay smi rvgi squeeze klinger vwmacd starc vwapBands`. |
 | Helpers | `na`, `nz(x, 0)`, `add sub mul div max min` (arrays or numbers), `iff(cond, a, b)`, `rgba(hex, alpha)`, and all of `Math`. |
+
+For a visual color setting, use `const color = input('Label color', '#000000', { type: 'color' });` and pass `color` to a plot or marker. It uses the same native color picker as built-in indicators. Color defaults must be six-digit hex strings; saved valid colors are preserved, while invalid or legacy values fall back to the declared default. Returned colors are lowercase. Ordinary text inputs are not changed into color pickers automatically.
 
 **How scripts run:**
 - **Isolated:**

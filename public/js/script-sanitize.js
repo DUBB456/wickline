@@ -11,7 +11,7 @@
 const STYLES = ['line', 'histogram', 'dots', 'step'];
 const SHAPES = ['arrowUp', 'arrowDown', 'circle', 'square'];
 const POSITIONS = ['aboveBar', 'belowBar', 'inBar'];
-const INPUT_TYPES = ['number', 'bool', 'text', 'select'];
+const INPUT_TYPES = ['number', 'bool', 'text', 'select', 'color'];
 
 /** At most this many values are copied from a result, apart from the per-bar series. */
 export const MAX_RESULT_VALUES = 2_000_000;
@@ -32,6 +32,13 @@ export function safeColor(c, fallback = '#4FA3F7') {
   if (typeof c !== 'string') return fallback;
   const s = c.trim();
   return s.length <= 48 && COLOR_RE.test(s) && !/[;:"'<>\\]/.test(s) ? s : fallback;
+}
+
+/** A native color input needs exactly six hex digits. Check length before any trimming or conversion. */
+export function normalizeColorInput(v) {
+  if (typeof v !== 'string' || v.length > 64) return null;
+  const s = v.trim();
+  return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : null;
 }
 
 // Only strings and numbers are converted: String() or Number() of an array would walk all of it.
@@ -91,6 +98,7 @@ export function sanitizeResult(r, { bars } = {}) {
     let def = x.def;
     if (type === 'number') def = numOr(def, 0);
     else if (type === 'bool') def = !!def;
+    else if (type === 'color') def = normalizeColorInput(def) || '#000000';
     else def = str(def, LIMITS.text);
     const options = type === 'select' ? list(x.options, LIMITS.options).map((v) => str(v, LIMITS.optionText)) : undefined;
     budget.spend(1 + (options?.length || 0));
@@ -231,12 +239,13 @@ export function sanitizeReport(r, bars, budget = new Budget(MAX_RESULT_VALUES)) 
 // --- indicator settings ----------------------------------------------------------------
 
 /**
- * A setting's value as its declared type: { type: 'bool' | 'select' | 'text' | (number), def,
+ * A setting's value as its declared type: { type: 'bool' | 'select' | 'text' | 'color' | (number), def,
  * options, min, max }. Stored settings come from saved workspaces, pop-out links and earlier runs of
  * a script that may have declared the input differently, so they're never used as they are.
  */
 export function coerceParam(v, p) {
   const type = p.type || 'number';
+  if (type === 'color') return normalizeColorInput(v) || normalizeColorInput(p.def) || '#000000';
   if (type === 'bool') return typeof v === 'boolean' ? v : !!p.def;
   if (type === 'select') {
     const options = Array.isArray(p.options) ? p.options : [];

@@ -1553,7 +1553,7 @@ export default {
   'ed.doc.data': 'Datos (arrays, un valor por barra, del más antiguo al más reciente)',
   'ed.doc.dataText': '{series}, <code>n</code> = número de barras, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Usa JavaScript normal: <code>close.map((c, i) =&gt; c - open[i])</code>.',
   'ed.doc.inputs': 'Entradas (se muestran en la configuración del indicador)',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> número · <code>input(title, true)</code> casilla · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> lista. Opciones: <code>min max step</code>.',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> selector de color · <code>input(title, 14)</code> número · <code>input(title, true)</code> casilla · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> lista. Opciones: <code>min max step</code>.',
   'ed.doc.output': 'Salida',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style: <code>line</code>, <code>histogram</code>, <code>dots</code>, <code>step</code>. <code>color</code> puede ser un solo color o un array/función con un color por barra. Devuelve un id para <code>fill</code>.',
   'ed.doc.levels': '<code>hline(70, { color })</code> nivel horizontal · <code>fill(a, b, { color })</code> sombrea entre dos trazados (o dos números) · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> marca cada barra en la que la condición es verdadera · <code>log(...)</code> imprime en esta consola.',

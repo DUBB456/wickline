@@ -1553,7 +1553,7 @@ export default {
   'ed.doc.data': 'データ（配列：1本につき1つの値、古い順）',
   'ed.doc.dataText': '{series}、<code>n</code> = バーの本数、<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。通常のJavaScriptが使えます：<code>close.map((c, i) =&gt; c - open[i])</code>。',
   'ed.doc.inputs': 'インプット（インジケーターの設定に表示）',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> 数値 · <code>input(title, true)</code> チェックボックス · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> リスト。オプション：<code>min max step</code>。',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> カラーピッカー · <code>input(title, 14)</code> 数値 · <code>input(title, true)</code> チェックボックス · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> リスト。オプション：<code>min max step</code>。',
   'ed.doc.output': '出力',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style：<code>line</code>、<code>histogram</code>、<code>dots</code>、<code>step</code>。<code>color</code>には1色、またはバーごとの色を持つ配列／関数を指定できます。<code>fill</code>用のIDを返します。',
   'ed.doc.levels': '<code>hline(70, { color })</code> 水平線 · <code>fill(a, b, { color })</code> 2つのプロット（または2つの数値）の間を塗りつぶし · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> 条件が真のバーすべてにマーク · <code>log(...)</code> このコンソールに出力。',
