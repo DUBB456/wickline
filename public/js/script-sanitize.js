@@ -44,6 +44,9 @@ const oneOf = (v, list, d) => (list.includes(v) ? v : d);
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 const isList = (v) => Array.isArray(v) || v instanceof Float64Array;
 
+/** Marker size multiplier; zero keeps the text but hides the shape. */
+export const markerSize = (v) => Math.max(0, Math.min(4, optNum(v) ?? 1));
+
 class Budget {
   constructor(max) { this.left = max; }
   spend(k) {
@@ -142,7 +145,7 @@ export function sanitizeResult(r, { bars } = {}) {
     .filter((mk) => mk && Number.isInteger(mk.i) && mk.i >= 0 && mk.i < n)
     .map((mk) => ({
       i: mk.i, shape: oneOf(mk.shape, SHAPES, 'circle'), position: oneOf(mk.position, POSITIONS, 'aboveBar'),
-      color: color(mk.color, '#4FA3F7'), text: str(mk.text, 20),
+      color: color(mk.color, '#4FA3F7'), text: str(mk.text, 20), size: markerSize(mk.size),
     }))
     .sort((a, b) => a.i - b.i); // the chart's marker layer needs them in time order (a stable sort)
 

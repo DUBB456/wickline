@@ -987,7 +987,7 @@ export class ChartView {
       }
       // In bar order (script-sanitize.js sorts them) and never past the bars this run had.
       entry.markerData = res.markers.filter((m) => times[m.i] != null)
-        .map((m) => ({ time: times[m.i], position: m.position, shape: m.shape, color: m.color, text: m.text }));
+        .map((m) => ({ time: times[m.i], position: m.position, shape: m.shape, color: m.color, text: m.text, size: m.size }));
     } else {
       entry.markerData = [];
     }
