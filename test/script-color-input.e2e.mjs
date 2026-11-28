@@ -31,7 +31,7 @@ if (!process.versions.electron) {
         const env = { ...process.env, WICKLINE_COLOR_PROFILE: profile, WICKLINE_COLOR_ORIGIN: `http://127.0.0.1:${port}` };
         delete env.ELECTRON_RUN_AS_NODE;
         delete env.ELECTRON_CRASHPAD_PIPE_NAME;
-        const child = spawn(electron, [file, phase, ...(preview ? ['--preview'] : [])], { windowsHide: true, stdio: 'inherit', env });
+        const child = spawn(electron, [file, phase, ...(preview ? ['--preview'] : [])], { windowsHide: !preview, stdio: 'inherit', env });
         const timer = preview ? null : setTimeout(() => { child.kill(); reject(new Error(`${phase} timed out`)); }, 120000);
         child.on('error', error => { clearTimeout(timer); reject(error); });
         child.on('exit', code => { clearTimeout(timer); resolve(code); });
@@ -174,6 +174,7 @@ if (!process.versions.electron) {
         if (process.env.WICKLINE_COLOR_SCRIPT) await run('v.removeIndicator(probeEntry().inst.id); openColorSettings(barEntry())');
         win.on('closed', () => app.exit(0));
         win.show(); win.focus();
+        assert.ok(win.isVisible(), 'the manual preview window must be visible');
         console.log(`PREVIEW READY: isolated profile ${process.env.WICKLINE_COLOR_PROFILE}; synthetic data only; close the window to stop.`);
       }
       else { win.destroy(); app.exit(0); }
