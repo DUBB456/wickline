@@ -116,6 +116,8 @@ app.whenReady().then(async () => {
     await prepare();
     await ready();
     check('labels return after new data and timeframe changes', await run(`(${entry}).markersApi.markers().every(m=>m.size===0)`));
+    await until(`(() => {const e=${entry};const saved=JSON.parse(localStorage.getItem('wickline.workspace')||'null');return saved?.charts?.some(chart=>chart.indicators?.some(inst=>inst.id===e.inst.id&&inst.params?.in0===0&&inst.params?.in1==='above'));})()`);
+    check('workspace parameters are persisted before reloading', true);
     await win.loadURL(`${origin}/?e2e&reload=1`);
     await until('!!window.__wickline?.views().length');
     await prepare();
