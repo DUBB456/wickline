@@ -1554,7 +1554,7 @@ export default {
   'ed.doc.data': 'Données (tableaux, une valeur par barre, de la plus ancienne à la plus récente)',
   'ed.doc.dataText': '{series}, <code>n</code> = nombre de barres, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Utilisez du JavaScript normal : <code>close.map((c, i) =&gt; c - open[i])</code>.',
   'ed.doc.inputs': 'Paramètres (affichés dans les réglages de l’indicateur)',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> nombre · <code>input(title, true)</code> case à cocher · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> liste. Options : <code>min max step</code>.',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> sélecteur de couleur · <code>input(title, 14)</code> nombre · <code>input(title, true)</code> case à cocher · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> liste. Options : <code>min max step</code>.',
   'ed.doc.output': 'Sortie',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style : <code>line</code>, <code>histogram</code>, <code>dots</code>, <code>step</code>. <code>color</code> peut être une couleur ou un tableau/une fonction avec une couleur par barre. Renvoie un identifiant pour <code>fill</code>.',
   'ed.doc.levels': '<code>hline(70, { color })</code> niveau horizontal · <code>fill(a, b, { color })</code> ombre l’espace entre deux tracés (ou deux nombres) · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> marque chaque barre où la condition est vraie · <code>log(...)</code> écrit dans cette console.',

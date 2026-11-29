@@ -225,7 +225,11 @@ app.whenReady().then(async () => {
       await wait(500);
       if (await run(`(() => { const v = window.__wickline.views()[0]; return !!v.feed && v.q('.overlay.loading').hidden && v.bars.at(-1)?.close > 1000; })()`)) break;
     }
-    await wait(800);
+    // Older bars load ahead right after opening; the view moves with them on the chart's next frame, so
+    // read it once that load has settled (reading in between catches the bars added, the view not yet).
+    await wait(1200);
+    for (let i = 0; i < 20 && await run(`window.__wickline.views()[0].loadingOlder`); i++) await wait(250);
+    await wait(400);
     const view = await run(`(() => { const v = window.__wickline.views()[0]; const n = v.bars.length;
       const lr = v.chart.timeScale().getVisibleLogicalRange(); const last = v.bars[n - 1];
       const top = v.main.coordinateToPrice(5), bot = v.main.coordinateToPrice(v.chartEl.clientHeight * 0.5);

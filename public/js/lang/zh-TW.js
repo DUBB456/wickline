@@ -1554,7 +1554,7 @@ export default {
   'ed.doc.data': '資料（陣列，每根K線一個值，由舊到新）',
   'ed.doc.dataText': '{series}，<code>n</code> = K線數量，<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。可使用一般的 JavaScript：<code>close.map((c, i) =&gt; c - open[i])</code>。',
   'ed.doc.inputs': '輸入（顯示在指標設定中）',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> 數字 · <code>input(title, true)</code> 核取方塊 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 清單。選項：<code>min max step</code>。',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> 選色器 · <code>input(title, 14)</code> 數字 · <code>input(title, true)</code> 核取方塊 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 清單。選項：<code>min max step</code>。',
   'ed.doc.output': '輸出',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style：<code>line</code>、<code>histogram</code>、<code>dots</code>、<code>step</code>。<code>color</code> 可以是單一顏色，也可以是為每根K線指定顏色的陣列或函式。會傳回一個 id，供 <code>fill</code> 使用。',
   'ed.doc.levels': '<code>hline(70, { color })</code> 水平線 · <code>fill(a, b, { color })</code> 在兩個繪圖（或兩個數值）之間填色 · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> 在條件為真的每根K線上加上標記 · <code>log(...)</code> 輸出到此主控台。',

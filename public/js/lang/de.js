@@ -1554,7 +1554,7 @@ export default {
   'ed.doc.data': 'Daten (Arrays, ein Wert pro Kerze, älteste zuerst)',
   'ed.doc.dataText': '{series}, <code>n</code> = Anzahl der Kerzen, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Nutze normales JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>.',
   'ed.doc.inputs': 'Eingaben (in den Einstellungen des Indikators angezeigt)',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> Zahl · <code>input(title, true)</code> Checkbox · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> Liste. Optionen: <code>min max step</code>.',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> Farbauswahl · <code>input(title, 14)</code> Zahl · <code>input(title, true)</code> Checkbox · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> Liste. Optionen: <code>min max step</code>.',
   'ed.doc.output': 'Ausgabe',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style: <code>line</code>, <code>histogram</code>, <code>dots</code>, <code>step</code>. <code>color</code> kann eine Farbe oder ein Array/eine Funktion mit einer Farbe pro Kerze sein. Gibt eine ID für <code>fill</code> zurück.',
   'ed.doc.levels': '<code>hline(70, { color })</code> horizontales Level · <code>fill(a, b, { color })</code> schattiert zwischen zwei Plots (oder zwei Zahlen) · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> markiert jede Kerze, bei der die Bedingung wahr ist · <code>log(...)</code> gibt in dieser Konsole aus.',

@@ -3,7 +3,7 @@
 
 import { TA } from './indicators.js';
 import { runBacktest } from './backtest.js';
-import { LIMITS } from './script-sanitize.js';
+import { LIMITS, normalizeColorInput, markerSize } from './script-sanitize.js';
 
 // Scripts can be shared publicly, so take away everything that reaches the network, the app's
 // storage or the page before any script runs. (`(() => {}).constructor('return this')()` gets around
@@ -180,15 +180,23 @@ function run({ code, data, inputs = {}, ctx = {} }) {
     input(title, def, opts = {}) {
       if (out.inputs.length >= LIMITS.inputs) throw new Error(`input(): a script can have at most ${LIMITS.inputs} inputs`);
       const key = `in${out.inputs.length}`;
-      const type = typeof def === 'boolean' ? 'bool' : typeof def === 'string' ? (opts.options ? 'select' : 'text') : 'number';
+      // Only an explicit declaration enables the picker; hex-looking text and normal selects stay as-is.
+      // Explicit color wins over options, and never copies option lists or numeric constraints.
+      const type = opts.type === 'color' ? 'color' : typeof def === 'boolean' ? 'bool' : typeof def === 'string' ? (opts.options ? 'select' : 'text') : 'number';
+      if (type === 'color') {
+        def = normalizeColorInput(def);
+        if (def === null) throw new Error(`input("${title}"): color default must be a #RRGGBB string (six hex digits)`);
+      }
       if (type === 'number' && !Number.isFinite(def)) throw new Error(`input("${title}"): default must be a number, true/false or text`);
       if (typeof def === 'string' && def.length > LIMITS.text) throw new Error(`input("${title}"): text can be at most ${LIMITS.text} characters`);
       const options = type === 'select' ? Array.from(opts.options, String) : undefined;
       if (options && (options.length > LIMITS.options || options.some((o) => o.length > LIMITS.optionText))) {
         throw new Error(`input("${title}"): at most ${LIMITS.options} options of up to ${LIMITS.optionText} characters`);
       }
-      out.inputs.push({ key, title: String(title), def, type, options, min: opts.min, max: opts.max, step: opts.step });
+      out.inputs.push({ key, title: String(title), def, type, options,
+        min: type === 'color' ? undefined : opts.min, max: type === 'color' ? undefined : opts.max, step: type === 'color' ? undefined : opts.step });
       const v = inputs[key];
+      if (type === 'color') return normalizeColorInput(v) || def;
       if (v === undefined) return def;
       if (type === 'number') return Number.isFinite(Number(v)) ? Number(v) : def;
       if (type === 'bool') return !!v;
@@ -230,9 +238,10 @@ function run({ code, data, inputs = {}, ctx = {} }) {
       const c = toSeries(condition, 'marker()');
       const shape = SHAPES[opts.shape] || 'circle';
       const position = POSITIONS[opts.position] || 'aboveBar';
+      const size = markerSize(opts.size);
       for (let i = 0; i < n && out.markers.length < LIMITS.markers; i++) {
         if (c[i] && !Number.isNaN(c[i])) {
-          out.markers.push({ i, shape, position, color: opts.color || '#4FA3F7', text: opts.text ? String(opts.text).slice(0, 20) : '' });
+          out.markers.push({ i, shape, position, size, color: opts.color || '#4FA3F7', text: opts.text ? String(opts.text).slice(0, 20) : '' });
         }
       }
     },
