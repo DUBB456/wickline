@@ -15,6 +15,7 @@ if (!process.versions.electron) {
   const electron = createRequire(import.meta.url)('electron');
   const profile = mkdtempSync(path.join(os.tmpdir(), 'wickline-eraser-'));
   const { server, port } = await startServer({ port: 0, host: '127.0.0.1' });
+  console.log(`middle mouse eraser fixture: http://127.0.0.1:${port}, profile=${profile}`);
   try {
     for (const phase of ['exercise', 'restore']) {
       const code = await new Promise((resolve, reject) => {
@@ -148,10 +149,14 @@ if (!process.versions.electron) {
         const legend=await run(`(()=>{const r=window.__wickline.views()[0].el.querySelector('.lg-row .lg-name').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
         await click(legend);
         check('middle clicks on overlay plots, volume, pane plots and legend names never remove indicators', await run(`JSON.stringify(window.__wickline.views()[0].state.indicators)===${JSON.stringify(indicatorsBefore)} && window.__wickline.views()[0].main.data().length===220`));
+        // Native wheel routing needs a focused window; keep it off-screen and out of the taskbar.
+        win.setSkipTaskbar(true);win.setPosition(-10000,-10000);win.show();win.focus();await wait(100);
+        await run(`window.__wheelEvents=0;window.addEventListener('wheel',()=>window.__wheelEvents++,true)`);
         const wheel=await at(500,240),span=()=>run(`(()=>{const r=window.__wickline.views()[0].chart.timeScale().getVisibleLogicalRange();return r.to-r.from})()`);
-        mouse('mouseMove',wheel,'none');await wait(80);const oldSpan=await span();
+        await frame();win.webContents.focus();mouse('mouseMove',wheel,'none');await wait(80);const oldSpan=await span();
         win.webContents.sendInputEvent({type:'mouseWheel',x:Math.round(wheel.x),y:Math.round(wheel.y),deltaX:0,deltaY:-120,canScroll:true});await wait(250);
-        check('ordinary wheel zoom remains enabled', Math.abs((await span())-oldSpan)>1);
+        const newSpan=await span(),wheelEvents=await run(`window.__wheelEvents`);
+        check('ordinary wheel zoom remains enabled', wheelEvents>0 && Math.abs(newSpan-oldSpan)>1, `events=${wheelEvents}, before=${oldSpan}, after=${newSpan}`);
 
         await prepare();await fixture([{id:'axis-keep',x:200}]);
         const axis=await run(`(()=>{const r=window.__wickline.views()[0].chartEl.getBoundingClientRect();return {x:r.right-15,y:r.top+170}})()`);
