@@ -1,13 +1,12 @@
 import { t, locale } from './i18n.js';
 
-export function measurementStats(p1, p2, logicalFromTime, minMove) {
+export function measurementStats(p1, p2, logicalFromTime) {
   const delta = p2.price - p1.price;
   return {
     delta,
     percent: p1.price ? delta / Math.abs(p1.price) * 100 : null,
     bars: Math.abs(Math.round(logicalFromTime(p2.time) - logicalFromTime(p1.time))),
     seconds: Math.abs(p2.time - p1.time),
-    ticks: Number.isFinite(minMove) && minMove > 0 ? Math.round(delta / minMove) : null,
   };
 }
 
@@ -30,6 +29,5 @@ export function measurementDuration(seconds) {
 export function measurementText(stats, formatPrice) {
   const signed = (value, format) => `${value > 0 ? '+' : ''}${format(Object.is(value, -0) ? 0 : value)}`;
   const percent = stats.percent == null ? '—' : `${signed(stats.percent, (v) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}%`;
-  const ticks = stats.ticks == null ? '' : ` ${signed(stats.ticks, (v) => v.toLocaleString(locale))}`;
-  return `${signed(stats.delta, formatPrice)} (${percent})${ticks}\n${t('draw.measure', { n: stats.bars, dur: measurementDuration(stats.seconds) })}`;
+  return `${signed(stats.delta, formatPrice)} (${percent})\n${t('draw.measure', { n: stats.bars, dur: measurementDuration(stats.seconds) })}`;
 }

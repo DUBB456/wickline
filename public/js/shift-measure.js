@@ -65,10 +65,12 @@ export class ShiftDragMeasure {
       if (e.pointerId === this.session?.pointerId && this.session.captured) this.cancel();
     });
     for (const type of ['mouseout', 'pointerout']) listen(win, type, (e) => { if (!e.relatedTarget && this.session) this.cancel(); });
-    for (const type of ['blur', 'pagehide']) listen(win, type, () => this.cancel());
-    listen(doc, 'visibilitychange', () => { if (doc.hidden) this.cancel(); });
+    // Focus changes cancel an unfinished gesture, not a completed readout.
+    for (const type of ['blur', 'pagehide']) listen(win, type, () => { if (this.session) this.cancel(); });
+    listen(doc, 'visibilitychange', () => { if (doc.hidden && this.session) this.cancel(); });
     listen(win, 'keydown', (e) => {
-      if (e.key === 'Escape' && (this.session || layer.measurement)) { stop(e); this.cancel(); }
+      // Completed measurements use the app's normal Escape chain (dialogs first).
+      if (e.key === 'Escape' && this.session) { stop(e); this.cancel(); }
       else if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key) && this.session) this.cancel();
     });
   }

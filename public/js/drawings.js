@@ -981,7 +981,7 @@ export class DrawingLayer {
         const dx = Math.sign(x2 - x1), dy = Math.sign(y2 - y1);
         if (dx) { line(x2 - dx * 6, my - 4, x2, my); line(x2 - dx * 6, my + 4, x2, my); }
         if (dy) { line(mx - 4, y2 - dy * 6, mx, y2); line(mx + 4, y2 - dy * 6, mx, y2); }
-        const stats = measurementStats(d.p1, d.p2, (time) => this.logicalFromTime(time), this.series.options?.().priceFormat?.minMove);
+        const stats = measurementStats(d.p1, d.p2, (time) => this.logicalFromTime(time));
         const text = measurementText(stats, this.formatPrice);
         this._label(ctx, text, mx, up ? Math.min(y1, y2) - 26 : Math.max(y1, y2) + 26,
           up ? '#285BC4' : '#B73535', 'center', size);
