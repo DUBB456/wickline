@@ -2,6 +2,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadRangeBars } from '../public/js/range-test.js';
+import { usesUtcTime } from '../public/js/script-time.js';
+// Storage installs one browser event listener; packing itself has no page dependency.
+globalThis.window = { addEventListener() {} };
+const { packBars } = await import('../public/js/scripts.js');
+delete globalThis.window;
 let count = 0;
 const check = (name, fn) => { fn(); count++; console.log(`  ok ${name}`); };
 const source = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -75,13 +80,41 @@ await loadRangeBars('BTC', { id: '1m', sec: 60 }, 0, 30000, { run: handle, deps:
   createFeed: () => ({ loadInitial: async () => ({ bars, meta: { tzOffset: -14400 } }), canLoadMore: false, close() {} }), historyReady: async () => false,
 } });
 check('range loader returns metadata for the bars it actually fetched', () => assert.equal(handle.meta.tzOffset, -14400));
-// Engine packing is also exercised independently of browser-only storage initialization.
-check('worker packing preserves UTC and marks missing UTC as NaN', () => {
-  const text = source('public/js/scripts.js');
-  const pack = new Function(`${text.slice(text.indexOf('function packBars('), text.indexOf('\nexport class ScriptError'))}; return packBars;`)();
-  const packed = pack([{ ...bars[0], utcTime: 0 }, bars[0]]);
-  assert.deepEqual([...packed.time], [28800, 28800]); assert.equal(packed.utcTime[0], 0); assert.ok(Number.isNaN(packed.utcTime[1]));
+check('worker packing preserves requested UTC and marks missing UTC as NaN', () => {
+  const packed = packBars([{ ...bars[0], utcTime: 0 }, bars[0]], true);
+  assert.deepEqual([...packed.time], [28800, 28800]);
+  assert.equal(packed.utcTime[0], 0);
+  assert.ok(Number.isNaN(packed.utcTime[1]));
 });
+check('million-bar legacy packing neither allocates nor reads UTC', () => {
+  const bar = { ...bars[0], get utcTime() { throw Error('unused UTC read'); } };
+  const packed = packBars(new Array(1000000).fill(bar));
+  assert.equal(packed.time.length, 1000000);
+  assert.equal(Object.hasOwn(packed, 'utcTime'), false);
+});
+check('legacy worker and noPlots backtests do not read UTC data', () => {
+  const unused = new Proxy([], { get() { throw Error('unused UTC read'); } });
+  execute('plot(close);', {}, unused);
+  execute("strategy('legacy'); strategy.entry('L', 'long', [true, false]);", { noPlots: true }, unused);
+});
+check('UTC identifier detection covers aliases and Unicode escapes', () => {
+  assert.equal(usesUtcTime('plot(close);'), false);
+  assert.equal(usesUtcTime('const not_time_utc = 1; plot(close);'), false);
+  assert.equal(usesUtcTime('const utc = time_utc; plot(utc);'), true);
+  for (const code of [String.raw`plot(time_\u0075tc);`, String.raw`plot(\u{74}ime_utc);`, "plot(eval('time_' + 'utc'));"]) {
+    assert.equal(usesUtcTime(code), true);
+    assert.equal(execute(code, { tzOffset: 28800 }).plots[0].values[0], 1700000000 - 28800);
+  }
+});
+for (const lang of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+  const dict = (await import(`../public/js/lang/${lang}.js`)).default;
+  check(`short UTC help in ${lang}`, () => {
+    const help = dict['ed.doc.dataText'];
+    assert.equal(help.match(/<code>time_utc<\/code>/g)?.length, 1);
+    assert.equal(help.match(/<code>time<\/code>/g)?.length, 1);
+    assert.ok(help.includes('{series}'));
+  });
+}
 const tester = { current: () => ({ entry }), view: { ...view, backtestBars: async (...args) => { call = args; return { strategy: {} }; } },
   fromInput: { value: '2026-01-01' }, toInput: { value: '2026-01-02' }, viewKey: () => 'BTC',
   range: { mode: 'range', results: new Map(), errors: new Map() }, render() {} };

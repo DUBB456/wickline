@@ -110,7 +110,7 @@ export function tzOffset(tz) {
 // Twelve Data supplies local strings, not source UTC instants. Resolve each historical wall
 // time with IANA rules, choosing the earlier instant if a fall-back hour has two matches.
 // A nonexistent spring-forward time uses the offset on the preceding day deterministically.
-function localUtcResolver(tz, fallback = 0) {
+export function localUtcResolver(tz, fallback = 0) {
   let fmt;
   try {
     fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });

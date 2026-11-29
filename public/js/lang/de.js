@@ -1551,7 +1551,7 @@ export default {
   'ed.deleted': '„{name}“ gelöscht.',
   'ed.doc.structure': 'Aufbau',
   'ed.doc.data': 'Daten (Arrays, ein Wert pro Kerze, älteste zuerst)',
-  'ed.doc.dataText': '{series}, <code>n</code> = Anzahl der Kerzen, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Nutze normales JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>.',
+  'ed.doc.dataText': '{series}, <code>n</code> = Anzahl der Kerzen, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Nutze normales JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>. <code>time_utc</code> enthält schreibgeschützte UTC-Epochensekunden; <code>time</code> bleibt um den Chart-Offset verschoben.',
   'ed.doc.inputs': 'Eingaben (in den Einstellungen des Indikators angezeigt)',
   'ed.doc.inputsText': '<code>input(title, 14)</code> Zahl · <code>input(title, true)</code> Checkbox · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> Liste. Optionen: <code>min max step</code>.',
   'ed.doc.output': 'Ausgabe',

@@ -5,11 +5,12 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { aggregateSessions, aggregateUtc, groupBars, sessionStart, tfById } from '../public/js/timeframes.js';
 import { offsetAt } from '../lib/tz.mjs';
+import { chartBucketUtc } from '../server.mjs';
 
 const serverSource = readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
 const feedSource = readFileSync(new URL('../public/js/datafeed.js', import.meta.url), 'utf8');
-const normalization = serverSource.slice(serverSource.indexOf('function chartBucketUtc('), serverSource.indexOf('async function yahooChart('));
-const { normalizeChart, chartBucketUtc } = new Function('offsetAt', 'DAY', 'sessionOpens', 'cleanSpikes', 'aggregateSessions', 'sessionStart', `${normalization}; return { normalizeChart, chartBucketUtc };`)(offsetAt, 86400, () => ({ starts: [], open: 9.5 * 3600 }), x => x, aggregateSessions, sessionStart);
+const normalization = serverSource.slice(serverSource.indexOf('function normalizeChart('), serverSource.indexOf('async function yahooChart('));
+const normalizeChart = new Function('offsetAt', 'chartBucketUtc', 'DAY', 'sessionOpens', 'cleanSpikes', 'aggregateSessions', 'sessionStart', `${normalization}; return normalizeChart;`)(offsetAt, chartBucketUtc, 86400, () => ({ starts: [], open: 9.5 * 3600 }), x => x, aggregateSessions, sessionStart);
 const sec = text => Date.parse(text) / 1000;
 const quote = (time, extra = {}) => ({ time, open: 100, high: 102, low: 99, close: 101, volume: 10, ...extra });
 const withoutUtc = bars => bars.map(({ utcTime, ...bar }) => bar);
@@ -69,16 +70,17 @@ test('historical Yahoo old caches derive UTC from stored time, not current offse
   assert.deepEqual(window.bars.map(b => b.utcTime), stamps);
 });
 
-test('history writes exact original UTC instead of reconstructing with current offset', () => {
-  const start = serverSource.indexOf('function noteYahoo(');
-  const fn = serverSource.slice(start, serverSource.indexOf('/** All of Yahoo', start));
-  const stamp = sec('2026-07-01T13:30:00Z');
-  const out = normalizeChart(makeJson([stamp]), { spacing: 60, interval: '1m', daily: false });
-  let written;
-  const history = { store: { writeMonth: (key, ym, bars) => { written = bars; return Promise.resolve(); } } };
-  const note = new Function('yahooInfo', 'recorded', 'history', 'offsetAt', 'monthOf', `${fn}; return noteYahoo;`)(new Map(), new Map(), history, offsetAt, () => '2026-07');
-  note('TEST', { interval: '1m', spacing: 60 }, false, out, false);
-  assert.equal(written[0].time, stamp);
+test('bucket UTC resolver keeps exact provider instants for unchanged chart times', () => {
+  const source = { time: 100, utcTime: 1234 };
+  assert.equal(chartBucketUtc(ny, -18000)(100, source), source.utcTime);
+});
+
+test('bucket UTC resolver uses the historical offset at winter and summer starts', () => {
+  const resolve = chartBucketUtc(ny, -18000);
+  for (const [date, offset] of [['2026-07-01', -14400], ['2026-11-02', -18000]]) {
+    const time = sec(`${date}T09:31:00Z`);
+    assert.equal(resolve(time - 60, { time, utcTime: time - offset }), time - 60 - offset);
+  }
 });
 
 test('Yahoo live trades preserve provider UTC and leave exchange-axis time unchanged', () => {

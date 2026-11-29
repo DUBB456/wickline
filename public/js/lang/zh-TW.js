@@ -1551,7 +1551,7 @@ export default {
   'ed.deleted': '已刪除「{name}」。',
   'ed.doc.structure': '結構',
   'ed.doc.data': '資料（陣列，每根K線一個值，由舊到新）',
-  'ed.doc.dataText': '{series}，<code>n</code> = K線數量，<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。可使用一般的 JavaScript：<code>close.map((c, i) =&gt; c - open[i])</code>。',
+  'ed.doc.dataText': '{series}，<code>n</code> = K線數量，<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。可使用一般的 JavaScript：<code>close.map((c, i) =&gt; c - open[i])</code>。 <code>time_utc</code> 是唯讀的 UTC 紀元秒數，<code>time</code> 仍為圖表偏移秒數。',
   'ed.doc.inputs': '輸入（顯示在指標設定中）',
   'ed.doc.inputsText': '<code>input(title, 14)</code> 數字 · <code>input(title, true)</code> 核取方塊 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 清單。選項：<code>min max step</code>。',
   'ed.doc.output': '輸出',

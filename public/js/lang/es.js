@@ -1551,7 +1551,7 @@ export default {
   'ed.deleted': '“{name}” eliminado.',
   'ed.doc.structure': 'Estructura',
   'ed.doc.data': 'Datos (arrays, un valor por barra, del más antiguo al más reciente)',
-  'ed.doc.dataText': '{series}, <code>n</code> = número de barras, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Usa JavaScript normal: <code>close.map((c, i) =&gt; c - open[i])</code>.',
+  'ed.doc.dataText': '{series}, <code>n</code> = número de barras, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Usa JavaScript normal: <code>close.map((c, i) =&gt; c - open[i])</code>. <code>time_utc</code> contiene segundos UTC desde la época, de solo lectura; <code>time</code> conserva el desfase del gráfico.',
   'ed.doc.inputs': 'Entradas (se muestran en la configuración del indicador)',
   'ed.doc.inputsText': '<code>input(title, 14)</code> número · <code>input(title, true)</code> casilla · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> lista. Opciones: <code>min max step</code>.',
   'ed.doc.output': 'Salida',

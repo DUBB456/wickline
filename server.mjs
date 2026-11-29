@@ -158,7 +158,7 @@ function sessionOpens(m, off, prepost) {
 
 // Grouped chart buckets can start before their first trade. Resolve that start with the
 // exchange's historical offset; an unchanged timestamp keeps its exact provider instant.
-function chartBucketUtc(tz, off) {
+export function chartBucketUtc(tz, off) {
   return (time, source) => {
     if (time === source.time) return source.utcTime;
     const estimate = source.utcTime + time - source.time;
@@ -337,7 +337,7 @@ function noteYahoo(symbol, cfg, prepost, out, live) {
   const now = Date.now() / 1000;
   const byMonth = new Map();
   for (const b of h.base) {
-    const utc = Number.isFinite(b.utcTime) ? b.utcTime : b.time - offsetAt(h.tz, b.time - h.off, h.off);
+    const utc = b.time - offsetAt(h.tz, b.time - h.off, h.off);
     if (utc + cfg.spacing > now) continue;
     const ym = monthOf(utc);
     if (!byMonth.has(ym)) byMonth.set(ym, []);

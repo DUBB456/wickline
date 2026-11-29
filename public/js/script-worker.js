@@ -4,6 +4,7 @@
 import { TA } from './indicators.js';
 import { runBacktest } from './backtest.js';
 import { LIMITS } from './script-sanitize.js';
+import { usesUtcTime } from './script-time.js';
 
 // Scripts can be shared publicly, so take away everything that reaches the network, the app's
 // storage or the page before any script runs. (`(() => {}).constructor('return this')()` gets around
@@ -76,7 +77,9 @@ function run({ code, data, inputs = {}, ctx = {} }) {
   const time = col('time'), open = col('open'), high = col('high'), low = col('low'), close = col('close'), volume = col('volume');
   // Keep chart coordinates and legacy scripts unchanged. UTC is a separate, read-only series.
   const offset = Number.isFinite(ctx.tzOffset) ? ctx.tzOffset : 0;
-  const time_utc = Object.freeze(time.map((t, i) => Number.isFinite(data.utcTime?.[i]) ? data.utcTime[i] : t - offset));
+  const time_utc = usesUtcTime(code)
+    ? Object.freeze(time.map((t, i) => Number.isFinite(data.utcTime?.[i]) ? data.utcTime[i] : t - offset))
+    : undefined;
   const bars = time.map((t, i) => ({ time: t, open: open[i], high: high[i], low: low[i], close: close[i], volume: volume[i] }));
   const hl2 = bars.map((b) => (b.high + b.low) / 2);
   const hlc3 = bars.map((b) => (b.high + b.low + b.close) / 3);
