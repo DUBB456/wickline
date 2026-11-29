@@ -25,6 +25,7 @@ import { envProxy, onServerProxyChange, setServerProxy } from './lib/proxy.mjs';
 import { parseTf, yahooPlan, basePlan, aggregateSessions, sessionStart } from './public/js/timeframes.js';
 import { offsetAt } from './lib/tz.mjs';
 import { History } from './lib/history.mjs';
+import { CryptocapStore } from './lib/cryptocap.mjs';
 import { monthOf } from './lib/history-store.mjs';
 import { alpacaSymbol, alpacaBars, inUsSession, isBinanceProvider } from './lib/history-sources.mjs';
 import os from 'node:os';
@@ -308,6 +309,8 @@ async function freshenTail(symbol, cfg, json, out, prepost) {
 // ---------------------------------------------------------------------------
 
 let history = null;
+// Crypto market cap and dominance (lib/cryptocap.mjs), kept next to the history when there is a data folder.
+let cryptocap = new CryptocapStore();
 const yahooInfo = new Map(); // symbol -> { tz, off, sessionOpen, type, currency } from its last chart
 const recorded = new Map(); // series -> when a live answer was last kept
 
@@ -1253,7 +1256,7 @@ function sendJson(res, status, body) {
 
 async function handleApi(url, req, res) {
   const p = url.searchParams;
-  if (url.pathname === '/api/health') return sendJson(res, 200, { app: 'wickline', version: VERSION, features: ['yahoo', 'stream', 'universe', 'screener', 'stock-screener', 'news', 'calendar', ...(history ? ['history'] : [])] });
+  if (url.pathname === '/api/health') return sendJson(res, 200, { app: 'wickline', version: VERSION, features: ['yahoo', 'stream', 'universe', 'screener', 'stock-screener', 'news', 'calendar', 'cryptocap', ...(history ? ['history'] : [])] });
   if (url.pathname.startsWith('/api/history/')) return handleHistory(url, req, res);
   if (url.pathname === '/api/yahoo/stream') return handleStream(url, req, res);
   try {
@@ -1305,6 +1308,10 @@ async function handleApi(url, req, res) {
       return sendJson(res, 200, await news(symbol, region));
     }
     if (url.pathname === '/api/calendar') return sendJson(res, 200, await calendar());
+    if (url.pathname === '/api/cryptocap') {
+      const id = (p.get('id') || '').toUpperCase();
+      return sendJson(res, 200, { id, bars: await cryptocap.series(id) });
+    }
     if (url.pathname.startsWith('/api/community/')) {
       const rel = url.pathname.slice('/api/community/'.length);
       if (!isCommunityPath(rel)) return sendJson(res, 404, { error: 'Not found' });
@@ -1380,6 +1387,7 @@ async function routeRequest(req, res) {
  * dataDir: where downloaded history is kept (none: no downloaded history).
  */
 export function startServer({ port = PORT, host = HOST, dataDir = null } = {}) {
+  if (dataDir && !cryptocap.file) cryptocap = new CryptocapStore({ dir: dataDir });
   if (dataDir && !history) history = new History({ dir: dataDir, sources: { yahoo: { first: async () => null, month: null } } });
   return new Promise((resolve, reject) => {
     const server = http.createServer(handleRequest);

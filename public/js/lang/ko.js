@@ -564,6 +564,7 @@ export default {
   'search.title.compare': '비교 종목',
   'search.title.alert': '알림 종목',
   'search.popular': '인기',
+  'search.cryptocap': '암호화폐 시가총액 및 도미넌스',
   'search.searching': '검색 중…',
   'search.typeToSearch': '검색어를 입력하세요.',
   'search.dataFrom': '데이터 출처: {source}',
@@ -1632,4 +1633,16 @@ export default {
   'comm.pub.opened': '브라우저에서 GitHub가 열렸습니다. “Submit new issue”를 눌러 게시하세요.',
   'comm.pub.openedPaste': '브라우저에서 GitHub가 열렸습니다. 스크립트가 길어서 Code 입력란에 직접 붙여넣은 다음 “Submit new issue”를 누르세요.',
   'comm.pub.openedPasteCopied': '브라우저에서 GitHub가 열렸습니다. 스크립트가 길어서 Code 입력란에 붙여넣은 다음 (클립보드에 복사되어 있습니다) “Submit new issue”를 누르세요.',
+
+  // Crypto market cap and dominance (js/cryptocap.js)
+  'cryptocap.name.total': '암호화폐 전체 시가총액',
+  'cryptocap.name.total2': 'BTC 제외 암호화폐 시가총액',
+  'cryptocap.name.total3': 'BTC와 ETH 제외 암호화폐 시가총액',
+  'cryptocap.name.btcD': '비트코인 도미넌스, %',
+  'cryptocap.name.ethD': '이더리움 도미넌스, %',
+  'cryptocap.name.usdtD': '테더 도미넌스, %',
+  'cryptocap.err.server': '암호화폐 시가총액 차트에는 Wickline 서버가 필요합니다(데스크톱 앱에 내장되어 있습니다).',
+  'cryptocap.err.unavailable': '지금은 CoinMarketCap 데이터를 사용할 수 없습니다: {reason}',
+  'cryptocap.err.daily': '암호화폐 시가총액은 일별 데이터입니다. 일봉, 주봉 또는 월봉을 선택하세요.',
+  'cryptocap.err.unknown': '알 수 없는 심볼 CRYPTOCAP:{symbol}. 사용 가능: TOTAL, TOTAL2, TOTAL3, BTC.D, ETH.D, USDT.D',
 };

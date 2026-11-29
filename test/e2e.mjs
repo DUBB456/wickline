@@ -23,7 +23,8 @@ const CHARTS = [
   ['YAHOO:AAPL', '1D'], ['YAHOO:NVDA', '5m'], ['YAHOO:SPY', '1h'], ['YAHOO:^GSPC', '1W'],
   ['YAHOO:EURUSD=X', '15m'], ['YAHOO:GC=F', '1D'], ['YAHOO:SAP.DE', '1D'],
   ['BINANCE:BTCUSDT', '1m'], ['BINANCEF:ETHUSDT', '4h'], ['COINBASE:BTC-USD', '1D'],
-  ['BYBIT:BTCUSDT', '15m'], ['BYBITF:SOLUSDT', '1h'], ['OKX:ETH-USDT', '4h'], ['OKXF:BTC-USDT', '1D'], ['YAHOO:USDJPY=X', '1D'],
+  ['BYBIT:BTCUSDT', '15m'], ['BYBITF:SOLUSDT', '1h'], ['OKX:ETH-USDT', '4h'], ['OKXF:BTC-USDT', '1D'],
+  ['CRYPTOCAP:BTC.D', '1D'], ['CRYPTOCAP:TOTAL3', '1W'], ['YAHOO:USDJPY=X', '1D'],
 ];
 
 let failed = 0;
@@ -525,6 +526,11 @@ app.whenReady().then(async () => {
     check('one search covers stocks and crypto exchanges, each row labeled', btc.every((r) => r.src) && sources.has('Yahoo') && sources.has('Binance'), [...sources].join(', '));
     const xau = await search('XAUUSD');
     check('XAUUSD finds gold futures first', xau[0]?.t === 'GC=F' && xau[0]?.src === 'Yahoo', JSON.stringify(xau.slice(0, 3)));
+    const dom = await search('BTC.D');
+    check('BTC.D finds Bitcoin dominance from CoinMarketCap first', dom[0]?.t === 'BTC.D' && dom[0]?.src === 'CoinMarketCap', JSON.stringify(dom.slice(0, 3)));
+    await run(`(() => { const i = document.querySelector('#search-input'); i.value = ''; i.dispatchEvent(new Event('input')); })()`);
+    const capSection = await run(`[...document.querySelectorAll('#search-results .sr-section')].map((x) => x.textContent)`);
+    check('the empty search lists crypto market cap & dominance in a section of its own', capSection.includes('Crypto market cap & dominance'), JSON.stringify(capSection));
     await run(`document.querySelector('#search-modal .close').click()`);
 
     // 10b. Downloaded history: older crypto bars from Binance's archive, a replay far back from a window

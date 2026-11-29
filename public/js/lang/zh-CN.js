@@ -564,6 +564,7 @@ export default {
   'search.title.compare': '对比代码',
   'search.title.alert': '为警报选择代码',
   'search.popular': '热门',
+  'search.cryptocap': '加密货币市值与占比',
   'search.searching': '搜索中…',
   'search.typeToSearch': '输入以搜索。',
   'search.dataFrom': '数据来自 {source}',
@@ -1632,4 +1633,16 @@ export default {
   'comm.pub.opened': '已在浏览器中打开 GitHub：点击“Submit new issue”即可发布。',
   'comm.pub.openedPaste': '已在浏览器中打开 GitHub。脚本较长，请将其粘贴到 Code 栏，然后点击“Submit new issue”。',
   'comm.pub.openedPasteCopied': '已在浏览器中打开 GitHub。脚本较长，请将其粘贴到 Code 栏（已复制到剪贴板），然后点击“Submit new issue”。',
+
+  // Crypto market cap and dominance (js/cryptocap.js)
+  'cryptocap.name.total': '加密货币总市值',
+  'cryptocap.name.total2': '不含 BTC 的加密货币市值',
+  'cryptocap.name.total3': '不含 BTC 和 ETH 的加密货币市值',
+  'cryptocap.name.btcD': '比特币市值占比，%',
+  'cryptocap.name.ethD': '以太坊市值占比，%',
+  'cryptocap.name.usdtD': '泰达币市值占比，%',
+  'cryptocap.err.server': '加密货币市值图表需要 Wickline 服务器（桌面应用已内置）。',
+  'cryptocap.err.unavailable': '暂时无法获取 CoinMarketCap 数据：{reason}',
+  'cryptocap.err.daily': '加密货币市值为日线数据：请选择日线、周线或月线周期。',
+  'cryptocap.err.unknown': '未知代码 CRYPTOCAP:{symbol}。可用：TOTAL、TOTAL2、TOTAL3、BTC.D、ETH.D、USDT.D',
 };

@@ -194,7 +194,7 @@ Where Yahoo, Binance or GitHub are blocked (in China, for example), send the app
 - **Manual:** an HTTP proxy as `host:port`, e.g. `127.0.0.1:7890` for Clash's local port, or a SOCKS5 proxy as `socks5://127.0.0.1:1080`. Proxies that need a password aren't supported.
 - **Off:** connect directly.
 
-It covers everything the app fetches: Yahoo, Nasdaq, Binance, Coinbase, Bybit, OKX, CoinGecko, Deribit, news, community scripts and the update check. The app's own server on `127.0.0.1` is never proxied.
+It covers everything the app fetches: Yahoo, Nasdaq, Binance, Coinbase, Bybit, OKX, CoinGecko, CoinMarketCap, Deribit, news, community scripts and the update check. The app's own server on `127.0.0.1` is never proxied.
 
 With `npm start`, set the proxy for the server in `WICKLINE_PROXY` (or the usual `HTTPS_PROXY` / `ALL_PROXY`), e.g. `WICKLINE_PROXY=socks5://127.0.0.1:1080 npm start`. The page itself, like the website version, uses your browser's proxy settings.
 
@@ -236,6 +236,7 @@ npx serve public
 - **Yahoo** supplies stocks, ETFs, indices, forex and futures: history, live trades, screeners, news, the economic calendar and earnings.
 - **Binance, Binance Futures, Coinbase, Bybit and OKX** supply crypto, with every trade in real time.
 - **CoinGecko** (its free API, no key) supplies the crypto heatmap's market caps and changes, fetched at most every 3 minutes.
+- **CoinMarketCap** (the data its own website uses, no key) supplies crypto market cap and dominance (`CRYPTOCAP:TOTAL`, `CRYPTOCAP:BTC.D`…), daily since 2013. It's kept on your computer, so after the first load only new days are fetched, at most once an hour.
 - **Deribit** (its public API, no key) supplies Bitcoin and Ether option chains in real time. US stock and ETF option chains come from Yahoo, about 15 minutes delayed.
 - **Binance's public archive** ([data.binance.vision](https://data.binance.vision)) supplies older crypto history, and **Alpaca** older US stock history if you add a free key. See below.
 
@@ -271,6 +272,7 @@ This applies only if you host `public/` as a static website. A web page can't re
 | Stocks, ETFs, indices, forex: live trades | ✅ Yahoo's public stream, no key | ✅ |
 | All US stocks and ETFs in the Markets panel | ✅ prices fill in while markets trade | ✅ live |
 | Symbol search | ✅ | ✅ |
+| Crypto market cap and dominance (TOTAL, BTC.D…) | — | ✅ daily |
 | Live screeners (top gainers, losers, most active…) | — | ✅ |
 | Stock screener with signals and market insights | — | ✅ |
 | Heatmaps: stocks in 18 markets, crypto | — | ✅ |
@@ -332,6 +334,7 @@ Symbols are written as `SOURCE:TICKER`:
 | `YAHOO:EURUSD=X` | Forex |
 | `YAHOO:GC=F` · `YAHOO:ES=F` | Futures |
 | `YAHOO:^TNX` | US 10-year yield |
+| `CRYPTOCAP:TOTAL` · `CRYPTOCAP:BTC.D` | Crypto market cap and dominance, daily: `TOTAL`, `TOTAL2` (without BTC), `TOTAL3` (without BTC and ETH), `BTC.D`, `ETH.D`, `USDT.D` |
 
 ## Writing your own indicators
 
@@ -465,7 +468,8 @@ Web app (public/, plain static files), in the window or any browser:
   ├── Binance · Binance Futures · Coinbase · Bybit · OKX  crypto history + every trade (WebSocket)
   ├── Yahoo live price stream (WebSocket) .......... live stock/forex trades
   ├── Server, if present (detected via /api/health)
-  │     └── /api/yahoo/*, /api/universe/* ─▶ Yahoo Finance, Nasdaq   (keyless stocks, screeners, live lists)
+  │     ├── /api/yahoo/*, /api/universe/* ─▶ Yahoo Finance, Nasdaq   (keyless stocks, screeners, live lists)
+  │     └── /api/cryptocap ─▶ CoinMarketCap   (crypto market cap and dominance, kept on disk)
   └── Without a server (website):
         ├── Twelve Data (visitor's free key) ....... stock/ETF/forex/index history, quotes, search
         └── data/us-stocks.json, us-etfs.json ...... US tickers, names and sectors (no prices)
@@ -501,6 +505,7 @@ Web app (public/, plain static files), in the window or any browser:
 | `public/js/drawings.js`, `primitives.js` | Drawing tools, shaded bands and the countdown, drawn through the chart library's plugin API. |
 | `public/js/markets.js`, `market-browser.js`, `quote-list.js`, `watchlist.js`, `alerts.js`, `search.js` | Markets catalog, the fast-scrolling markets list, the watchlist (its order and sections), alerts, symbol search. |
 | `public/js/screener.js`, `heatmap.js`, `news.js` | The Screener, Heatmap (a squarified treemap) and News panels. |
+| `public/js/cryptocap.js`, `lib/cryptocap.mjs` | Crypto market cap and dominance (`CRYPTOCAP:` symbols): the chart feed, search rows and watchlist quotes; on the server, CoinMarketCap's daily data kept on disk and the indices built from it (pure parts unit-tested). |
 | `public/js/options.js`, `lib/options.mjs` | The Options panel, and its option chains: Yahoo's and Deribit's in one shape, with Black-Scholes Greeks, implied volatility, expected move, put/call ratios, max pain and unusual activity (pure, unit-tested). |
 | `public/js/paper.js`, `trading.js` | Paper trading: the simulated account (orders, fills, stops, P&L) and the Paper trading panel. Bar replay lives in `chart-view.js`. |
 
@@ -518,6 +523,10 @@ Charts are rendered with [TradingView Lightweight Charts™](https://www.trading
 - **Yahoo** is an unofficial, undocumented source. Both its live stream (used directly by the static site) and its history API (used by the optional server) can change or rate-limit without notice.
   - Some exchanges are delayed (often 15 minutes).
   - With the server, intraday history is limited: 1m (and timeframes built from it, like 3m) covers about 7 days, 2m–90m about 60 days, hourly timeframes about 2 years.
+- **Crypto market cap and dominance** are rebuilt from CoinMarketCap's data: its total market cap and Bitcoin dominance, and the market caps of ETH and USDT.
+  - The endpoints are the ones its website uses, not a documented API. If they change, these symbols show an error and the rest of the app is unaffected; days already kept still show.
+  - Daily values only; weekly and monthly charts group them. ETH.D, USDT.D and TOTAL3 get a day's value once that day has ended.
+  - Values are close to TradingView's CRYPTOCAP indices but not identical, since each counts a slightly different set of coins.
 - **Full US stock and ETF lists** come from Nasdaq's public (unofficial) screener.
   - In the desktop app (and with `npm start`) they're refreshed every 10 minutes.
   - On a static website, `public/data/` holds only tickers, names and sectors, which are facts and not anyone's market data. Prices fill in from the live stream while markets trade, or from the visitor's Twelve Data key. Refresh the lists with `npm run update-data`; the Pages workflow does this on each deploy.

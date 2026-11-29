@@ -269,6 +269,7 @@ test('panel helpers: news symbol, times, filters, values', () => {
   assert.equal(newsSymbol('YAHOO:NVDA'), 'NVDA');
   assert.equal(newsSymbol('BINANCE:BTCUSDT'), 'BTC');
   assert.equal(newsSymbol('COINBASE:ETH-USD'), 'ETH');
+  assert.equal(newsSymbol('CRYPTOCAP:BTC.D'), ''); // the whole market: all news
   assert.equal(newsSymbol(''), '');
   assert.equal(ago(NOW - 30, NOW), 'now');
   assert.equal(ago(NOW - 300, NOW), '5m');

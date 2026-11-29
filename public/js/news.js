@@ -35,11 +35,12 @@ export function countriesSummary(list) {
   return list.slice(0, 3).map(countryLabel).join(', ') + (list.length > 3 ? ` +${list.length - 3}` : '');
 }
 
-/** The symbol to ask for news about: "YAHOO:NVDA" → "NVDA", "BINANCE:BTCUSDT" → "BTC". */
+/** The symbol to ask for news about: "YAHOO:NVDA" → "NVDA", "BINANCE:BTCUSDT" → "BTC", "CRYPTOCAP:BTC.D" → none. */
 export function newsSymbol(full) {
   if (!full) return '';
   const [src, raw = ''] = full.includes(':') ? full.split(':') : ['YAHOO', full];
   if (src === 'YAHOO') return raw.toUpperCase();
+  if (src === 'CRYPTOCAP') return ''; // the whole crypto market (TOTAL, BTC.D…): no single coin's news
   return raw.toUpperCase().replace(/[-/]?(USDT|USDC|BUSD|FDUSD|USD|EUR|BTC)$/, '') || raw.toUpperCase();
 }
 

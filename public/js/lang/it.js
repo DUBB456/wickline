@@ -564,6 +564,7 @@ export default {
   'search.title.compare': 'Confronta simbolo',
   'search.title.alert': 'Simbolo per l’avviso',
   'search.popular': 'Popolari',
+  'search.cryptocap': 'Capitalizzazione e dominanza crypto',
   'search.searching': 'Ricerca…',
   'search.typeToSearch': 'Scrivi per cercare.',
   'search.dataFrom': 'Dati da {source}',
@@ -1632,4 +1633,16 @@ export default {
   'comm.pub.opened': 'GitHub si è aperto nel browser: premi “Submit new issue” per pubblicare.',
   'comm.pub.openedPaste': 'GitHub si è aperto nel browser. Lo script è lungo: incollalo nella casella Code, poi premi “Submit new issue”.',
   'comm.pub.openedPasteCopied': 'GitHub si è aperto nel browser. Lo script è lungo: incollalo nella casella Code (è negli appunti), poi premi “Submit new issue”.',
+
+  // Crypto market cap and dominance (js/cryptocap.js)
+  'cryptocap.name.total': 'Capitalizzazione totale delle crypto',
+  'cryptocap.name.total2': 'Capitalizzazione crypto senza BTC',
+  'cryptocap.name.total3': 'Capitalizzazione crypto senza BTC ed ETH',
+  'cryptocap.name.btcD': 'Dominanza di Bitcoin, %',
+  'cryptocap.name.ethD': 'Dominanza di Ethereum, %',
+  'cryptocap.name.usdtD': 'Dominanza di Tether, %',
+  'cryptocap.err.server': 'I grafici della capitalizzazione crypto richiedono il server di Wickline (l’app desktop lo include).',
+  'cryptocap.err.unavailable': 'I dati di CoinMarketCap non sono disponibili al momento: {reason}',
+  'cryptocap.err.daily': 'La capitalizzazione crypto ha dati giornalieri: scegli un timeframe giornaliero, settimanale o mensile.',
+  'cryptocap.err.unknown': 'Simbolo sconosciuto CRYPTOCAP:{symbol}. Disponibili: TOTAL, TOTAL2, TOTAL3, BTC.D, ETH.D, USDT.D.',
 };

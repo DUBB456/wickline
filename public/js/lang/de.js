@@ -564,6 +564,7 @@ export default {
   'search.title.compare': 'Symbol vergleichen',
   'search.title.alert': 'Symbol für den Alarm',
   'search.popular': 'Beliebt',
+  'search.cryptocap': 'Krypto-Marktkapitalisierung und Dominanz',
   'search.searching': 'Suche…',
   'search.typeToSearch': 'Tippe, um zu suchen.',
   'search.dataFrom': 'Daten von {source}',
@@ -1632,4 +1633,16 @@ export default {
   'comm.pub.opened': 'GitHub wurde in deinem Browser geöffnet: Klicke auf „Submit new issue“, um zu veröffentlichen.',
   'comm.pub.openedPaste': 'GitHub wurde in deinem Browser geöffnet. Das Skript ist lang, füge es also in das Feld Code ein und klicke dann auf „Submit new issue“.',
   'comm.pub.openedPasteCopied': 'GitHub wurde in deinem Browser geöffnet. Das Skript ist lang, füge es also in das Feld Code ein (es liegt in deiner Zwischenablage) und klicke dann auf „Submit new issue“.',
+
+  // Crypto market cap and dominance (js/cryptocap.js)
+  'cryptocap.name.total': 'Gesamte Krypto-Marktkapitalisierung',
+  'cryptocap.name.total2': 'Krypto-Marktkapitalisierung ohne BTC',
+  'cryptocap.name.total3': 'Krypto-Marktkapitalisierung ohne BTC und ETH',
+  'cryptocap.name.btcD': 'Bitcoin-Dominanz, %',
+  'cryptocap.name.ethD': 'Ethereum-Dominanz, %',
+  'cryptocap.name.usdtD': 'Tether-Dominanz, %',
+  'cryptocap.err.server': 'Charts der Krypto-Marktkapitalisierung brauchen den Wickline-Server (die Desktop-App hat ihn eingebaut).',
+  'cryptocap.err.unavailable': 'Daten von CoinMarketCap sind gerade nicht verfügbar: {reason}',
+  'cryptocap.err.daily': 'Die Krypto-Marktkapitalisierung gibt es nur als Tageswerte: Wähle einen Tages-, Wochen- oder Monatszeitraum.',
+  'cryptocap.err.unknown': 'Unbekanntes Symbol CRYPTOCAP:{symbol}. Verfügbar: TOTAL, TOTAL2, TOTAL3, BTC.D, ETH.D, USDT.D.',
 };
