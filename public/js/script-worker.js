@@ -3,7 +3,7 @@
 
 import { TA } from './indicators.js';
 import { runBacktest } from './backtest.js';
-import { LIMITS } from './script-sanitize.js';
+import { LIMITS, markerSize } from './script-sanitize.js';
 
 // Scripts can be shared publicly, so take away everything that reaches the network, the app's
 // storage or the page before any script runs. (`(() => {}).constructor('return this')()` gets around
@@ -230,9 +230,10 @@ function run({ code, data, inputs = {}, ctx = {} }) {
       const c = toSeries(condition, 'marker()');
       const shape = SHAPES[opts.shape] || 'circle';
       const position = POSITIONS[opts.position] || 'aboveBar';
+      const size = markerSize(opts.size);
       for (let i = 0; i < n && out.markers.length < LIMITS.markers; i++) {
         if (c[i] && !Number.isNaN(c[i])) {
-          out.markers.push({ i, shape, position, color: opts.color || '#4FA3F7', text: opts.text ? String(opts.text).slice(0, 20) : '' });
+          out.markers.push({ i, shape, position, size, color: opts.color || '#4FA3F7', text: opts.text ? String(opts.text).slice(0, 20) : '' });
         }
       }
     },
