@@ -1555,7 +1555,7 @@ export default {
   'ed.doc.data': 'Data (arrays, one value per bar, oldest first)',
   'ed.doc.dataText': '{series}, <code>n</code> = number of bars, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Use normal JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>. <code>time_utc</code> is read-only UTC epoch seconds; <code>time</code> remains chart-offset seconds.',
   'ed.doc.inputs': 'Inputs (shown in the indicator\'s settings)',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> number · <code>input(title, true)</code> checkbox · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> list. Options: <code>min max step</code>.',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> color picker · <code>input(title, 14)</code> number · <code>input(title, true)</code> checkbox · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> list. Options: <code>min max step</code>.',
   'ed.doc.output': 'Output',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style: <code>line</code>, <code>histogram</code>, <code>dots</code>, <code>step</code>. <code>color</code> can be one color or an array/function with a color per bar. Returns an id for <code>fill</code>.',
   'ed.doc.levels': '<code>hline(70, { color })</code> horizontal level · <code>fill(a, b, { color })</code> shade between two plots (or two numbers) · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> marks every bar where the condition is true · <code>log(...)</code> prints to this console.',

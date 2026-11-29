@@ -1553,7 +1553,7 @@ export default {
   'ed.doc.data': 'Dati (array, un valore per barra, dalla più vecchia)',
   'ed.doc.dataText': '{series}, <code>n</code> = numero di barre, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Usa il normale JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>. <code>time_utc</code> contiene secondi UTC dall’epoca, in sola lettura; <code>time</code> mantiene lo scostamento del grafico.',
   'ed.doc.inputs': 'Input (mostrati nelle impostazioni dell’indicatore)',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> numero · <code>input(title, true)</code> casella · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> elenco. Opzioni: <code>min max step</code>.',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> selettore colori · <code>input(title, 14)</code> numero · <code>input(title, true)</code> casella · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> elenco. Opzioni: <code>min max step</code>.',
   'ed.doc.output': 'Output',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style: <code>line</code>, <code>histogram</code>, <code>dots</code>, <code>step</code>. <code>color</code> può essere un solo colore o un array/funzione con un colore per barra. Restituisce un id per <code>fill</code>.',
   'ed.doc.levels': '<code>hline(70, { color })</code> livello orizzontale · <code>fill(a, b, { color })</code> ombreggia tra due tracciati (o due numeri) · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> segna ogni barra in cui la condizione è vera · <code>log(...)</code> stampa in questa console.',

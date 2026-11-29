@@ -14,7 +14,7 @@ import { STROKE_STYLES, STROKE_TOOLS, STROKE_WIDTH, clampWidth, strokeOf } from 
 import { BandFill, Countdown, TradeLines } from './primitives.js';
 import { engine, scriptStore } from './scripts.js';
 import { canRunCommunity } from './community.js';
-import { LIMITS, coerceParams, safeColor } from './script-sanitize.js';
+import { LIMITS, coerceParam, coerceParams, safeColor } from './script-sanitize.js';
 import { esc, formatNumber, formatVolume, uid, withAlpha, fixed, decimalComma } from './util.js';
 import { t, lang, locale } from './i18n.js';
 import { startDownload, whenDownloaded, formatBytes } from './history.js';
@@ -987,7 +987,7 @@ export class ChartView {
       }
       // In bar order (script-sanitize.js sorts them) and never past the bars this run had.
       entry.markerData = res.markers.filter((m) => times[m.i] != null)
-        .map((m) => ({ time: times[m.i], position: m.position, shape: m.shape, color: m.color, text: m.text }));
+        .map((m) => ({ time: times[m.i], position: m.position, shape: m.shape, color: m.color, text: m.text, size: m.size }));
     } else {
       entry.markerData = [];
     }
@@ -2417,6 +2417,7 @@ export class ChartView {
         return `<select data-param="${key}">${(p.options || []).map((o) => `<option value="${esc(o)}"${o === v ? ' selected' : ''}>${esc(optionLabel(p, o))}</option>`).join('')}</select>`;
       }
       if (p.type === 'bool') return `<input type="checkbox" data-param="${key}"${v ? ' checked' : ''}>`;
+      if (p.type === 'color') return `<input type="color" data-param="${key}" value="${esc(coerceParam(v, p))}">`;
       if (p.type === 'text') return `<input type="text" data-param="${key}" value="${esc(v)}">`;
       return `<input type="number" data-param="${key}" value="${esc(v)}" min="${esc(p.min)}" max="${esc(p.max)}" step="${esc(p.step)}">`;
     };
@@ -2448,6 +2449,7 @@ export class ChartView {
       if (!spec) return;
       let v;
       if (spec.type === 'bool') v = t.checked;
+      else if (spec.type === 'color') v = coerceParam(t.value, spec);
       else if (spec.type === 'select' || spec.type === 'text') v = t.value.slice(0, LIMITS.text);
       else {
         v = Number(t.value);

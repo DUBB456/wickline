@@ -56,6 +56,9 @@ plot(ta.rsi(close, len), { title: 'RSI', color: '#7E57C2' })</pre>
 <h4>${t('ed.doc.output')}</h4>
 <p>${t('ed.doc.plot')}</p>
 <p>${t('ed.doc.levels')}</p>
+<pre>marker(bar_index.map((i) => i === n - 1), {
+  position: 'below', text: 'Last bar', size: 0 // Text only; size defaults to 1, range 0-4
+})</pre>
 <h4>${t('ed.doc.ta')}</h4>
 <p>${t('ed.doc.taSeries', { list: codeHtml(`sma ema wma rma hma dema tema alma kama zlema t3 mcginley vidya trima vwma(src, vol, len) linreg linregSlope
 stdev sum cum highest lowest change mom roc shift(src, k) rsi cci ppo kst stc zscore percentrank streak

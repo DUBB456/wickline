@@ -174,7 +174,7 @@ A free, open-source charting platform.
 | **Windows** (almost every PC) | `Wickline-for-Windows-Portable-x.y.z.exe` (no install, just run it), or the installer `Wickline-for-Windows-Setup-x.y.z.exe` (adds a Start menu entry, updates itself) |
 | **Mac with Apple silicon** (M1, M2, M3, M4 and later) | `Wickline-for-Mac-Apple-Silicon-x.y.z.dmg`. First launch: macOS warns once. **Don't click Move to Trash**: click **Cancel** (or **Done**), then **System Settings → Privacy & Security → Open Anyway** |
 | Mac with an Intel processor (older Macs) | `Wickline-Intel-Mac-x.y.z.dmg` |
-| Linux | `Wickline-Linux-x.y.z.AppImage` (any distribution, updates itself) or `Wickline-Linux-x.y.z.deb` (Debian, Ubuntu) |
+| Linux | `Wickline-Linux-x.y.z.AppImage` (any distribution, updates itself) or `Wickline-Linux-x.y.z.deb` (Debian, Ubuntu). Also as a Flatpak from [FlatPark](https://flatpark.org/apps/io.github.keptaduona.Wickline/) (community-maintained, packages the official AppImage) |
 
 **Updates:** the Windows installer and the Linux AppImage download new versions by themselves (checked against the release's SHA-512) and install them when you restart. The portable app, the .deb and the Mac app show a notice with the download link instead. Turn either off under ⚙ (Data sources) → "Tell me when a new version of Wickline is out".
 
@@ -360,15 +360,17 @@ marker(ta.crossunder(fast, slow), { position: 'above', shape: 'down', color: '#F
 | | |
 | --- | --- |
 | `indicator(name, { overlay, precision, shortName })` | Name the script. `overlay: true` draws on the price chart, otherwise it gets its own pane. |
-| `input(title, default, { min, max, step, options })` | A setting shown in the indicator's settings: number, `true`/`false`, or a list with `options`. Returns its current value. |
+| `input(title, default, { min, max, step, options, type })` | A setting shown in the indicator's settings: number, `true`/`false`, text, a list with `options`, or a color picker with `type: 'color'`. Returns its current value. |
 | `plot(values, { title, color, style, width })` | Draws a series. `style`: `line`, `histogram`, `dots`, `step`. `color` can be one color, an array with a color per bar, or `(i, value) => color`. Returns an id for `fill`. |
 | `hline(price, { color })` | A dashed horizontal level. |
 | `fill(a, b, { color })` | Shades between two plots (ids from `plot`) or two numbers. |
-| `marker(conditions, { position, shape, color, text })` | A marker on every bar where the condition is true. `position`: `above`/`below`; `shape`: `up`, `down`, `circle`, `square`. |
+| `marker(conditions, { position, shape, color, text, size })` | A marker on every bar where the condition is true. `position`: `above`/`below`; `shape`: `up`, `down`, `circle`, `square`. `size`: shape size multiplier from `0` to `4` (default `1`); `0` hides the shape and keeps the text, for text-only labels. |
 | `log(...values)` | Prints to the editor's console. |
 | Data | `open high low close volume time time_utc hl2 hlc3 ohlc4 bar_index`, `n` (bar count), `symbol`, `timeframe.seconds`, `timeframe.intraday`. `time` contains chart-offset seconds (the chart's wall-clock coordinates, not UTC). The read-only array `time_utc` contains real UTC epoch seconds for date/time and IANA time-zone calculations; do not add the chart offset again. Existing `time`, plotting coordinates and strategy report times are unchanged. |
 | `ta.*` | `sma ema wma rma hma dema tema alma kama zlema t3 mcginley vidya trima vwma linreg linregSlope stdev sum cum highest lowest change mom roc shift rsi cci macd bb stoch ppo kst stc zscore percentrank streak laguerreRsi connorsRsi rvi er vhf pfe ulcer stderrBands crossover crossunder cross pivothigh pivotlow`, plus bar-based `atr tr mfi obv wpr vwap psar dmi supertrend atrp eom nvi pvi qstick imi massIndex chaikinVolatility alligator chandelier chandeKroll ssl rwi elderRay smi rvgi squeeze klinger vwmacd starc vwapBands`. |
 | Helpers | `na`, `nz(x, 0)`, `add sub mul div max min` (arrays or numbers), `iff(cond, a, b)`, `rgba(hex, alpha)`, and all of `Math`. |
+
+For a visual color setting, use `const color = input('Label color', '#000000', { type: 'color' });` and pass `color` to a plot or marker. It uses the same native color picker as built-in indicators. Color defaults must be six-digit hex strings; saved valid colors are preserved, while invalid or legacy values fall back to the declared default. Returned colors are lowercase. Ordinary text inputs are not changed into color pickers automatically.
 
 UTC provenance: Yahoo retains its original epoch timestamps, including historical summer/winter offsets; crypto retains the exchange's UTC bucket times. Twelve Data provides only local date/time strings: UTC is derived with historical IANA rules, choosing the **earlier** instant in an ambiguous fall-back hour (a nonexistent spring-forward time uses the preceding day's offset). Such source strings cannot uniquely identify both occurrences of a repeated hour. Legacy/synthetic bars without retained UTC fall back to `time - ctx.tzOffset`, with a missing/non-finite offset treated as zero; this fallback cannot reconstruct historical DST from a current offset alone.
 

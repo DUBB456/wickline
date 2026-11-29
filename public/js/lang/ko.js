@@ -1553,7 +1553,7 @@ export default {
   'ed.doc.data': '데이터 (배열, 봉마다 값 하나, 오래된 순)',
   'ed.doc.dataText': '{series}, <code>n</code> = 봉 개수, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. 일반 JavaScript를 사용하세요: <code>close.map((c, i) =&gt; c - open[i])</code>. <code>time_utc</code>는 읽기 전용 UTC 에포크 초이며, <code>time</code>은 차트 오프셋이 적용된 초를 유지합니다.',
   'ed.doc.inputs': '입력 (지표 설정에 표시)',
-  'ed.doc.inputsText': '<code>input(title, 14)</code> 숫자 · <code>input(title, true)</code> 체크박스 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 목록. 옵션: <code>min max step</code>.',
+  'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> 색상 선택기 · <code>input(title, 14)</code> 숫자 · <code>input(title, true)</code> 체크박스 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 목록. 옵션: <code>min max step</code>.',
   'ed.doc.output': '출력',
   'ed.doc.plot': '<code>plot(values, { title, color, style, width })</code> — style: <code>line</code>, <code>histogram</code>, <code>dots</code>, <code>step</code>. <code>color</code>는 색 하나 또는 봉마다 색을 지정하는 배열/함수입니다. <code>fill</code>에 쓸 id를 반환합니다.',
   'ed.doc.levels': '<code>hline(70, { color })</code> 수평 레벨 · <code>fill(a, b, { color })</code> 두 플롯(또는 두 숫자) 사이 음영 · <code>marker(conditions, { position: \'above\'|\'below\', shape: \'up\'|\'down\'|\'circle\'|\'square\', color, text })</code> 조건이 참인 모든 봉에 표시 · <code>log(...)</code> 이 콘솔에 출력.',

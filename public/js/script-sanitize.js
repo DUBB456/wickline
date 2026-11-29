@@ -11,7 +11,7 @@
 const STYLES = ['line', 'histogram', 'dots', 'step'];
 const SHAPES = ['arrowUp', 'arrowDown', 'circle', 'square'];
 const POSITIONS = ['aboveBar', 'belowBar', 'inBar'];
-const INPUT_TYPES = ['number', 'bool', 'text', 'select'];
+const INPUT_TYPES = ['number', 'bool', 'text', 'select', 'color'];
 
 /** At most this many values are copied from a result, apart from the per-bar series. */
 export const MAX_RESULT_VALUES = 2_000_000;
@@ -34,6 +34,13 @@ export function safeColor(c, fallback = '#4FA3F7') {
   return s.length <= 48 && COLOR_RE.test(s) && !/[;:"'<>\\]/.test(s) ? s : fallback;
 }
 
+/** A native color input needs exactly six hex digits. Check length before any trimming or conversion. */
+export function normalizeColorInput(v) {
+  if (typeof v !== 'string' || v.length > 64) return null;
+  const s = v.trim();
+  return /^#[0-9a-f]{6}$/i.test(s) ? s.toLowerCase() : null;
+}
+
 // Only strings and numbers are converted: String() or Number() of an array would walk all of it.
 const str = (v, max = 60) => (typeof v === 'string' ? v.slice(0, max) : typeof v === 'number' || typeof v === 'boolean' ? String(v) : '');
 const toNum = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.length <= 64 ? Number(v) : typeof v === 'boolean' ? Number(v) : NaN);
@@ -43,6 +50,9 @@ const numOrNull = (v) => (v == null ? null : toNum(v));
 const oneOf = (v, list, d) => (list.includes(v) ? v : d);
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
 const isList = (v) => Array.isArray(v) || v instanceof Float64Array;
+
+/** Marker size multiplier; zero keeps the text but hides the shape. */
+export const markerSize = (v) => Math.max(0, Math.min(4, optNum(v) ?? 1));
 
 class Budget {
   constructor(max) { this.left = max; }
@@ -91,6 +101,7 @@ export function sanitizeResult(r, { bars } = {}) {
     let def = x.def;
     if (type === 'number') def = numOr(def, 0);
     else if (type === 'bool') def = !!def;
+    else if (type === 'color') def = normalizeColorInput(def) || '#000000';
     else def = str(def, LIMITS.text);
     const options = type === 'select' ? list(x.options, LIMITS.options).map((v) => str(v, LIMITS.optionText)) : undefined;
     budget.spend(1 + (options?.length || 0));
@@ -142,7 +153,7 @@ export function sanitizeResult(r, { bars } = {}) {
     .filter((mk) => mk && Number.isInteger(mk.i) && mk.i >= 0 && mk.i < n)
     .map((mk) => ({
       i: mk.i, shape: oneOf(mk.shape, SHAPES, 'circle'), position: oneOf(mk.position, POSITIONS, 'aboveBar'),
-      color: color(mk.color, '#4FA3F7'), text: str(mk.text, 20),
+      color: color(mk.color, '#4FA3F7'), text: str(mk.text, 20), size: markerSize(mk.size),
     }))
     .sort((a, b) => a.i - b.i); // the chart's marker layer needs them in time order (a stable sort)
 
@@ -231,12 +242,13 @@ export function sanitizeReport(r, bars, budget = new Budget(MAX_RESULT_VALUES)) 
 // --- indicator settings ----------------------------------------------------------------
 
 /**
- * A setting's value as its declared type: { type: 'bool' | 'select' | 'text' | (number), def,
+ * A setting's value as its declared type: { type: 'bool' | 'select' | 'text' | 'color' | (number), def,
  * options, min, max }. Stored settings come from saved workspaces, pop-out links and earlier runs of
  * a script that may have declared the input differently, so they're never used as they are.
  */
 export function coerceParam(v, p) {
   const type = p.type || 'number';
+  if (type === 'color') return normalizeColorInput(v) || normalizeColorInput(p.def) || '#000000';
   if (type === 'bool') return typeof v === 'boolean' ? v : !!p.def;
   if (type === 'select') {
     const options = Array.isArray(p.options) ? p.options : [];

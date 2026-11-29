@@ -52,7 +52,8 @@ const bybitCat = (src) => (src === 'BYBITF' ? 'linear' : 'spot');
 const bybitGet = (src, path) => getFrom(src, BYBIT_REST, path);
 
 const OKX_REST = ['https://www.okx.com', 'https://aws.okx.com'];
-const OKX_WS = ['wss://ws.okx.com:8443/ws/v5/public', 'wss://wsaws.okx.com:8443/ws/v5/public'];
+// One host: OKX's other one (wsaws.okx.com) closes every connection before it opens (seen 29 Nov 2026).
+const OKX_WS = ['wss://ws.okx.com:8443/ws/v5/public'];
 const okxGet = (src, path) => getFrom(src, OKX_REST, path);
 /** OKX's instrument id for one of our tickers: perpetuals end in -SWAP. */
 const okxId = (src, ticker) => (src === 'OKXF' ? `${ticker}-SWAP` : ticker);

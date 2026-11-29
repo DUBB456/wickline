@@ -5,7 +5,7 @@ import { loadRangeBars } from '../public/js/range-test.js';
 import { usesUtcTime } from '../public/js/script-time.js';
 // Storage installs one browser event listener; packing itself has no page dependency.
 globalThis.window = { addEventListener() {} };
-const { packBars } = await import('../public/js/scripts.js');
+const { packBars, engine: getScriptEngine } = await import('../public/js/scripts.js');
 delete globalThis.window;
 let count = 0;
 const check = (name, fn) => { fn(); count++; console.log(`  ok ${name}`); };
@@ -105,6 +105,67 @@ check('UTC identifier detection covers aliases and Unicode escapes', () => {
     assert.equal(usesUtcTime(code), true);
     assert.equal(execute(code, { tzOffset: 28800 }).plots[0].values[0], 1700000000 - 28800);
   }
+});
+// Import the real engine and mock only the browser's Worker transport. Verify the buffers actually
+// sent by run(), not just packBars() in isolation; never start a browser or access saved scripts.
+const workerDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Worker');
+let packet;
+globalThis.Worker = class {
+  postMessage(message, transfer) {
+    packet = { message, transfer };
+    queueMicrotask(() => this.onmessage({ data: { id: message.id, ok: true, result: {
+      meta: { name: 'Packing probe', overlay: false }, inputs: [], plots: [], hlines: [], fills: [], markers: [], consts: {}, logs: [],
+    } } }));
+  }
+  terminate() {}
+};
+const actualEngine = getScriptEngine();
+const unusedUtcBar = { ...bars[0], get utcTime() { throw Error('unused UTC read'); } };
+try {
+  await actualEngine.run("strategy('legacy');", new Array(1000000).fill(unusedUtcBar), {}, { noPlots: true });
+  check('actual million-bar date-range dispatch transfers only six legacy buffers', () => {
+    assert.equal(packet.message.ctx.noPlots, true);
+    assert.equal(packet.message.data.time.length, 1000000);
+    assert.equal(Object.hasOwn(packet.message.data, 'utcTime'), false);
+    assert.equal(packet.transfer.length, 6);
+    Object.values(packet.message.data).forEach((column, i) => assert.equal(packet.transfer[i], column.buffer));
+  });
+  for (const [code, needsUtc] of [
+    ['plot(close);', false],
+    ['const not_time_utc = 1; plot(close);', false],
+    ['plot(time_utc);', true],
+    ['const utc = time_utc; plot(utc);', true],
+    [String.raw`plot(time_\u0075tc);`, true],
+    [String.raw`plot(\u{74}ime_utc);`, true],
+    ["plot(eval('time_' + 'utc'));", true],
+    [String.raw`plot(\u0065val('time_' + 'utc'));`, true],
+  ]) {
+    await actualEngine.run(code, needsUtc ? [{ ...bars[0], utcTime: 0 }, bars[0]] : [unusedUtcBar], {}, { noPlots: true });
+    check(`actual engine dispatch ${code}`, () => {
+      const { message, transfer } = packet;
+      assert.equal(message.code, code);
+      assert.equal(Object.hasOwn(message.data, 'utcTime'), needsUtc);
+      assert.equal(transfer.length, needsUtc ? 7 : 6);
+      Object.values(message.data).forEach((column, i) => assert.equal(transfer[i], column.buffer));
+      if (needsUtc) {
+        assert.equal(message.data.utcTime[0], 0);
+        assert.ok(Number.isNaN(message.data.utcTime[1]));
+      }
+    });
+  }
+} finally {
+  for (const worker of [...actualEngine.workers.values()]) actualEngine.retire(worker);
+  if (workerDescriptor) Object.defineProperty(globalThis, 'Worker', workerDescriptor);
+  else delete globalThis.Worker;
+}
+check('UTC works alongside upstream color inputs and text-only markers', () => {
+  const r = execute(`const color = input('Color', '#ABCDEF', { type: 'color' });
+    plot(time_utc, { color }); marker([true, false], { color, size: 0, text: 'UTC' });`, { tzOffset: 28800 });
+  assert.equal(r.inputs[0].type, 'color');
+  assert.equal(r.plots[0].color, '#abcdef');
+  assert.equal(r.plots[0].values[0], 1700000000 - 28800);
+  assert.equal(r.markers[0].size, 0);
+  assert.equal(r.markers[0].text, 'UTC');
 });
 for (const lang of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de', 'es', 'fr', 'it', 'pt-BR']) {
   const dict = (await import(`../public/js/lang/${lang}.js`)).default;
