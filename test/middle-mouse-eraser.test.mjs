@@ -2,7 +2,6 @@
 import assert from 'node:assert/strict';
 import { DrawingLayer, TOOLS } from '../public/js/drawings.js';
 import { eraseAlong, MiddleMouseEraser } from '../public/js/middle-mouse-eraser.js';
-import { hitIndicator } from '../public/js/indicator-hit-test.js';
 
 let n = 0;
 const ok = (name, fn) => { fn(); n++; console.log(`  ok ${name}`); };
@@ -37,11 +36,11 @@ ok('one hit removes only the visually topmost eligible object, preserving normal
   assert.deepEqual(l.items.map(d=>d.id), ['lower']);
 });
 
-ok('locked and hidden metadata are skipped, including above another eligible drawing', () => {
-  const l = layer(); l.items = [drawing('free'), {...drawing('locked'),locked:true}, {...drawing('hidden'),hidden:true}];
+ok('locked drawings are skipped, including above another eligible drawing', () => {
+  const l = layer(); l.items = [drawing('free'), {...drawing('locked'),locked:true}];
   assert.equal(l.eraseAt(200,400), 'free');
   assert.equal(l.eraseAt(200,400), null);
-  assert.deepEqual(l.items.map(d=>d.id), ['locked','hidden']);
+  assert.deepEqual(l.items.map(d=>d.id), ['locked']);
 });
 
 ok('empty space does not save, change selection or delete unrelated objects', () => {
@@ -258,85 +257,6 @@ ok('active drawing drags cannot start erasing, and foreign pointer events cannot
   g.fire(g.root,'pointerdown');assert.equal(g.controller.session,null);assert.equal(g.a.items.length,1);
   g.a.drag=null;g.fire(g.root,'pointerdown');g.fire(g.win,'pointercancel',{pointerId:99});
   g.fire(g.win,'pointerup',{pointerId:99});assert.ok(g.controller.session);g.controller.destroy();
-});
-
-const pane = {}, otherPane = {};
-const timeScale = { coordinateToLogical: x=>x/100, timeToCoordinate: time=>time*100, options:()=>({barSpacing:100}) };
-function indicator(id, { points=[100,200,100], options={}, type='Line', target=pane, order=0, hidden=false, offChart=false }={}) {
-  const api = { options:()=>({visible:true,lineVisible:true,...options}),seriesType:()=>type,
-    seriesOrder:()=>order,getPane:()=>({getHTMLElement:()=>target}),priceToCoordinate:p=>p,
-    dataByIndex(i,direction=0){
-      if(Number.isFinite(points[i]))return {time:i,value:points[i]};
-      for(let j=i+direction;direction && j>=0 && j<points.length;j+=direction){if(Number.isFinite(points[j]))return {time:j,value:points[j]};}
-      return null;
-    } };
-  return {inst:{id,hidden},offChart,series:[{api}]};
-}
-
-ok('indicator hit testing finds rendered line segments rather than whole pane or price ranges', () => {
-  const entry=indicator('ema');
-  assert.equal(hitIndicator([entry],timeScale,pane,50,150),'ema');
-  assert.equal(hitIndicator([entry],timeScale,pane,50,180),null);
-  assert.equal(hitIndicator([entry],timeScale,pane,350,200),null);
-});
-
-ok('indicator hits are limited to visible registered series in the correct pane', () => {
-  for(const entry of [indicator('hidden',{hidden:true}),indicator('off',{offChart:true}),indicator('disabled',{options:{visible:false}}),indicator('other',{target:otherPane})]){
-    assert.equal(hitIndicator([entry],timeScale,pane,50,150),null);
-  }
-  assert.equal(hitIndicator([],timeScale,pane,50,150),null);
-});
-
-ok('indicator overlap respects series z-order and skips already visited indicator IDs', () => {
-  const entries=[indicator('top',{order:8}),indicator('bottom',{order:2})];
-  assert.equal(hitIndicator(entries,timeScale,pane,50,150),'top');
-  assert.equal(hitIndicator(entries,timeScale,pane,50,150,new Set(['indicator:top'])),'bottom');
-});
-
-ok('one multi-plot indicator is identified by any of its plots', () => {
-  const entry=indicator('macd');entry.series.push(...indicator('unused',{points:[300,300,300]}).series);
-  assert.equal(hitIndicator([entry],timeScale,pane,50,300),'macd');
-});
-
-ok('indicator histogram hits use bar width, value and base, not empty pane space', () => {
-  const entry=indicator('volume',{type:'Histogram',points:[180,200,180],options:{base:300}});
-  assert.equal(hitIndicator([entry],timeScale,pane,110,250),'volume');
-  assert.equal(hitIndicator([entry],timeScale,pane,110,170),null);
-  assert.equal(hitIndicator([entry],timeScale,pane,350,250),null);
-});
-
-ok('stepped plots and dot-only plots use their visible geometry', () => {
-  const step=indicator('step',{options:{lineType:1}});
-  assert.equal(hitIndicator([step],timeScale,pane,50,100),'step');
-  assert.equal(hitIndicator([step],timeScale,pane,100,150),'step');
-  assert.equal(hitIndicator([step],timeScale,pane,50,150),null);
-  const dots=indicator('dots',{options:{lineVisible:false,pointMarkersVisible:true}});
-  assert.equal(hitIndicator([dots],timeScale,pane,100,200),'dots');
-  assert.equal(hitIndicator([dots],timeScale,pane,50,150),null);
-});
-
-ok('indicator level lines belong to their owning indicator and respect visibility', () => {
-  const entry=indicator('rsi');let visible=true;
-  entry.levelLines=[{options:()=>({price:70,lineVisible:visible})}];
-  assert.equal(hitIndicator([entry],timeScale,pane,50,70),'rsi');
-  visible=false;assert.equal(hitIndicator([entry],timeScale,pane,50,70),null);
-});
-
-ok('a sampled indicator sweep can collect several hits before a layout-changing removal', () => {
-  const entries=[100,200,300].map((y,i)=>indicator(String(i),{points:[y,y,y]}));const seen=new Set(),queued=[];
-  const removed=eraseAlong(null,{x:50,y:50},{x:50,y:350},seen,(x,y,visited)=>{
-    const id=hitIndicator(entries,timeScale,pane,x,y,visited);if(id===null)return null;
-    visited.add(`indicator:${id}`);queued.push(id);return `indicator:${id}`;
-  });
-  assert.deepEqual(queued,['0','1','2']);assert.equal(removed.length,3);
-});
-
-ok('changed pane scopes never interpolate, and stationary release cannot delete newly reflowed content', () => {
-  const g=gesture();g.controller.destroy();let scope={},calls=0;
-  const root=Object.assign(new EventTarget(),{ownerDocument:g.doc,classList:g.root.classList,setPointerCapture(){},releasePointerCapture(){}});
-  const controller=new MiddleMouseEraser(root,e=>({layer:g.a,host:g.hosts[0],scope,point:{x:e.clientX,y:e.clientY},eraseAt(){calls++;scope={};return 'indicator:test'}}));
-  g.fire(root,'pointerdown');g.fire(g.win,'pointerup',{buttons:0});
-  assert.equal(calls,1);controller.destroy();
 });
 
 console.log(`middle mouse eraser: ${n} checks passed`);

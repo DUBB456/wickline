@@ -2,15 +2,15 @@
 const STEP_PX = 4; // smaller than the drawing hit tolerance, including between fast pointer events
 const finite = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y);
 
-export function eraseAlong(layer, from, to, seen, eraseAt = (x, y, visited) => layer.eraseAt(x, y, visited), valid = () => true) {
+export function eraseAlong(layer, from, to, seen) {
   if (!finite(to)) return [];
   const distance = finite(from) ? Math.hypot(to.x - from.x, to.y - from.y) : null;
   if (distance === 0) return [];
   const steps = distance == null ? 1 : Math.ceil(distance / STEP_PX);
   const removed = [];
-  for (let i = 1; i <= steps && valid(); i++) {
+  for (let i = 1; i <= steps; i++) {
     const t = i / steps;
-    const id = eraseAt(distance == null ? to.x : from.x + (to.x - from.x) * t,
+    const id = layer.eraseAt(distance == null ? to.x : from.x + (to.x - from.x) * t,
       distance == null ? to.y : from.y + (to.y - from.y) * t, seen);
     if (id) removed.push(id);
   }
@@ -102,11 +102,9 @@ export class MiddleMouseEraser {
       layer.beginErase();
     }
     this.root.classList.add('middle-erasing');
-    const scope = target.scope ?? layer;
-    const previous = session.previous?.scope === scope ? session.previous.point : null;
-    eraseAlong(layer, previous, point, session.entries.get(layer).seen, target.eraseAt, target.valid);
-    target.flush?.();
-    session.previous = target.valid?.() === false ? null : { scope, point: { ...point } };
+    const previous = session.previous?.layer === layer ? session.previous.point : null;
+    eraseAlong(layer, previous, point, session.entries.get(layer).seen);
+    session.previous = { layer, point: { ...point } };
   }
 
   finish() {

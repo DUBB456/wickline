@@ -71,7 +71,7 @@ function rgba(hex, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 
-export function distToSegment(px, py, x1, y1, x2, y2) {
+function distToSegment(px, py, x1, y1, x2, y2) {
   const dx = x2 - x1, dy = y2 - y1;
   const len2 = dx * dx + dy * dy;
   const t = len2 ? Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2)) : 0;
@@ -309,7 +309,7 @@ export class DrawingLayer {
 
   /** Erase only the topmost eligible manual drawing; use the same geometry and save path as Delete. */
   eraseAt(x, y, seen) {
-    const id = this.hitTest(x, y, { topmost: true, boxMargin: HIT_PX, filter: (d) => !d.locked && !d.hidden && !seen?.has(d.id) });
+    const id = this.hitTest(x, y, { topmost: true, boxMargin: HIT_PX, filter: (d) => !d.locked && !seen?.has(d.id) });
     if (!this.remove(id, this._eraseMark)) return null;
     seen?.add(id);
     return id;

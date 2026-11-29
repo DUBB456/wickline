@@ -186,7 +186,7 @@ new MiddleMouseEraser(chartsEl, (event) => {
   const view = views.find((v) => !v.destroyed && v.el.contains(hit));
   if (!view) return null;
   const target = view.middleEraseTarget(event, hit);
-  return target && { ...target, activate: () => setActive(view, false, true) };
+  return target && { ...target, activate: () => setActive(view) };
 });
 
 function createView(state) {
@@ -345,9 +345,9 @@ chartsEl.addEventListener('dblclick', (e) => {
   saveSizes();
 });
 
-function setActive(v, force = false, preserveDrawing = false) {
+function setActive(v, force = false) {
   if (!v || (v === activeView && !force)) return;
-  if (activeView && activeView !== v && !preserveDrawing) {
+  if (activeView && activeView !== v) {
     activeView.cancelDrawing();
     activeView.setTool('cursor');
   }
