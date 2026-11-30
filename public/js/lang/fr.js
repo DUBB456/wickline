@@ -1,5 +1,7 @@
 // French UI text (js/i18n.js). Same keys as en.js; keep every {placeholder}.
 export default {
+  'app.hdr.undo': 'Annuler le dessin (Ctrl/Cmd+Z)',
+  'app.hdr.redo': 'Rétablir le dessin (Ctrl/Cmd+Shift+Z)',
   'draw.favorites.title': 'Outils de dessin favoris',
   'draw.favorites.add': 'Ajouter {tool} aux favoris',
   'draw.favorites.remove': 'Retirer {tool} des favoris',

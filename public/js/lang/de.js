@@ -1,5 +1,7 @@
 // German UI text (js/i18n.js). Same keys as en.js; keep every {placeholder}.
 export default {
+  'app.hdr.undo': 'Zeichnung rückgängig machen (Ctrl/Cmd+Z)',
+  'app.hdr.redo': 'Zeichnung wiederholen (Ctrl/Cmd+Shift+Z)',
   'draw.favorites.title': 'Bevorzugte Zeichenwerkzeuge',
   'draw.favorites.add': '{tool} zu Favoriten hinzufügen',
   'draw.favorites.remove': '{tool} aus Favoriten entfernen',

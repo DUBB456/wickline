@@ -1,5 +1,7 @@
 // Brazilian Portuguese UI text (js/i18n.js). Same keys as en.js; keep every {placeholder}.
 export default {
+  'app.hdr.undo': 'Desfazer desenho (Ctrl/Cmd+Z)',
+  'app.hdr.redo': 'Refazer desenho (Ctrl/Cmd+Shift+Z)',
   'draw.favorites.title': 'Ferramentas de desenho favoritas',
   'draw.favorites.add': 'Adicionar {tool} aos favoritos',
   'draw.favorites.remove': 'Remover {tool} dos favoritos',

@@ -20,7 +20,8 @@
     "test:e2e:legend": "node test/indicator-legend.e2e.mjs",
     "test:e2e:colors": "node test/script-color-input.e2e.mjs",
     "test:e2e:favorites": "node test/favorite-tools.e2e.mjs",
-    "test:e2e:markers": "electron test/script-markers.e2e.mjs"
+    "test:e2e:markers": "electron test/script-markers.e2e.mjs",
+    "test:e2e:history": "node test/drawing-history.e2e.mjs"
   },
   "engines": {
     "node": ">=22"

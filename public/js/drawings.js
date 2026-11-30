@@ -114,10 +114,11 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const POINT_KEYS = ['p1', 'p2', 'p3'];
 
 export class DrawingLayer {
-  constructor({ formatPrice, onToolChange, onSelect, theme }) {
+  constructor({ formatPrice, onToolChange, onSelect, onHistoryChange, theme }) {
     this.formatPrice = formatPrice;
     this.onToolChange = onToolChange;
     this.onSelect = onSelect;
+    this.onHistoryChange = onHistoryChange;
     this.theme = theme || { bg: '#0F1012', text: '#D9D5CD' };
     this.items = [];
     this.pending = null;
@@ -189,6 +190,7 @@ export class DrawingLayer {
     this.tool = tool;
     this.pending = null;
     if (tool !== 'cursor') this.select(null);
+    this.onHistoryChange?.();
     this._request?.();
   }
 
@@ -296,6 +298,14 @@ export class DrawingLayer {
     this._changed(true);
   }
 
+  get canUndo() {
+    return !this.drag && (!!this.pending || (!!this.key && !!this._histories.get(this.key)?.undo.length));
+  }
+
+  get canRedo() {
+    return !this.drag && !this.pending && !!this.key && !!this._histories.get(this.key)?.redo.length;
+  }
+
   /** Takes back the last change to this chart's drawings (Ctrl+Z). A drawing being placed is dropped first. */
   undo() {
     if (this.drag) return false;
@@ -362,6 +372,7 @@ export class DrawingLayer {
       visible: () => true,
       tickVisible: () => true,
     }));
+    this.onHistoryChange?.();
     this._request?.();
   }
 
@@ -369,6 +380,7 @@ export class DrawingLayer {
     this.tool = 'cursor';
     this._setHint(null);
     this.onToolChange?.('cursor');
+    this.onHistoryChange?.();
     this._request?.();
   }
 
@@ -493,6 +505,7 @@ export class DrawingLayer {
     if (!this.pending) {
       this.pending = { id: crypto.randomUUID(), type: this.tool, p1: p, p2: { ...p }, color: spec.color, step: 1 };
       if (this.tool === 'channel') this.pending.p3 = { ...p };
+      this.onHistoryChange?.();
       this._request?.();
       return true;
     }
@@ -572,7 +585,11 @@ export class DrawingLayer {
     const sel = this.selected;
     if (sel && !sel.locked) {
       const h = this._handles(sel).find(([, hx, hy]) => Math.hypot(hx - x, hy - y) <= HANDLE_PX);
-      if (h) { this.drag = { item: sel, handle: h[0], start: this._point(x, y, false), orig: clone(sel) }; return !!this.drag.start; }
+      if (h) {
+        this.drag = { item: sel, handle: h[0], start: this._point(x, y, false), orig: clone(sel) };
+        this.onHistoryChange?.();
+        return !!this.drag.start;
+      }
     }
     const id = this.hitTest(x, y);
     if (!id) return false;
@@ -580,6 +597,7 @@ export class DrawingLayer {
     const item = this.selected;
     if (item.locked) return false; // selected, but it stays where it is
     this.drag = { item, handle: 'body', start: this._point(x, y, false), orig: clone(item) };
+    this.onHistoryChange?.();
     return !!this.drag.start;
   }
 

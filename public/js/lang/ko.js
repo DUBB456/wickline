@@ -1,5 +1,7 @@
 // Korean UI text (js/i18n.js). Same keys as en.js; keep every {placeholder}.
 export default {
+  'app.hdr.undo': '그리기 실행 취소 (Ctrl/Cmd+Z)',
+  'app.hdr.redo': '그리기 다시 실행 (Ctrl/Cmd+Shift+Z)',
   'draw.favorites.title': '즐겨찾는 그리기 도구',
   'draw.favorites.add': '{tool} 즐겨찾기에 추가',
   'draw.favorites.remove': '{tool} 즐겨찾기에서 제거',
