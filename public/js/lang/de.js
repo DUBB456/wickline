@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': '{name} löschen',
   'tpl.confirmDelete': '„{name}“ löschen? Das lässt sich nicht rückgängig machen.',
   'tpl.confirmReplace': 'Gespeichertes „{name}“ ersetzen?',
+  'tpl.replace': 'Ersetzen',
   'tpl.layouts': 'Gespeicherte Layouts',
   'tpl.layoutName': 'Name für dieses Layout',
   'tpl.layoutsEmpty': 'Noch keine gespeicherten Layouts. Gib unten einen Namen ein, um die aktuellen Charts zu speichern.',

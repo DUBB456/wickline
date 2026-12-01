@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': '{name} 삭제',
   'tpl.confirmDelete': '"{name}"을(를) 삭제할까요? 되돌릴 수 없습니다.',
   'tpl.confirmReplace': '저장된 "{name}"을(를) 바꿀까요?',
+  'tpl.replace': '바꾸기',
   'tpl.layouts': '저장된 레이아웃',
   'tpl.layoutName': '이 레이아웃 이름',
   'tpl.layoutsEmpty': '저장된 레이아웃이 없습니다. 아래에 이름을 입력하면 현재 차트를 저장합니다.',

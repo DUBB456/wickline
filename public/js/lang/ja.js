@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': '{name} を削除',
   'tpl.confirmDelete': '「{name}」を削除しますか？元に戻せません。',
   'tpl.confirmReplace': '保存済みの「{name}」を置き換えますか？',
+  'tpl.replace': '置き換える',
   'tpl.layouts': '保存したレイアウト',
   'tpl.layoutName': 'このレイアウトに名前を付ける',
   'tpl.layoutsEmpty': '保存したレイアウトはまだありません。下に名前を入力すると現在のチャートを保存できます。',

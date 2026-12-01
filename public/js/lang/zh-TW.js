@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': '刪除 {name}',
   'tpl.confirmDelete': '刪除「{name}」？此操作無法復原。',
   'tpl.confirmReplace': '取代已儲存的「{name}」？',
+  'tpl.replace': '取代',
   'tpl.layouts': '已儲存的版面',
   'tpl.layoutName': '為此版面命名',
   'tpl.layoutsEmpty': '還沒有儲存的版面。在下方輸入名稱即可儲存目前的圖表。',

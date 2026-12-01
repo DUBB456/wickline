@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': 'Excluir {name}',
   'tpl.confirmDelete': 'Excluir "{name}"? Não é possível desfazer.',
   'tpl.confirmReplace': 'Substituir "{name}" salvo?',
+  'tpl.replace': 'Substituir',
   'tpl.layouts': 'Layouts salvos',
   'tpl.layoutName': 'Nome deste layout',
   'tpl.layoutsEmpty': 'Ainda não há layouts salvos. Digite um nome abaixo para salvar os gráficos atuais.',

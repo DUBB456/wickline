@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': 'Supprimer {name}',
   'tpl.confirmDelete': 'Supprimer « {name} » ? Impossible d\'annuler.',
   'tpl.confirmReplace': 'Remplacer « {name} » enregistré ?',
+  'tpl.replace': 'Remplacer',
   'tpl.layouts': 'Dispositions enregistrées',
   'tpl.layoutName': 'Nom de cette disposition',
   'tpl.layoutsEmpty': 'Aucune disposition enregistrée. Saisissez un nom ci-dessous pour enregistrer les graphiques actuels.',

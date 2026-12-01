@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': '删除 {name}',
   'tpl.confirmDelete': '删除“{name}”？此操作无法撤销。',
   'tpl.confirmReplace': '替换已保存的“{name}”？',
+  'tpl.replace': '替换',
   'tpl.layouts': '已保存的布局',
   'tpl.layoutName': '为此布局命名',
   'tpl.layoutsEmpty': '还没有保存的布局。在下方输入名称即可保存当前图表。',

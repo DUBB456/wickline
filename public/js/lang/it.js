@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': 'Elimina {name}',
   'tpl.confirmDelete': 'Eliminare «{name}»? Non si può annullare.',
   'tpl.confirmReplace': 'Sostituire «{name}» salvato?',
+  'tpl.replace': 'Sostituisci',
   'tpl.layouts': 'Layout salvati',
   'tpl.layoutName': 'Nome di questo layout',
   'tpl.layoutsEmpty': 'Nessun layout salvato. Scrivi un nome qui sotto per salvare i grafici attuali.',

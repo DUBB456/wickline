@@ -20,6 +20,7 @@ import { esc, formatNumber, formatVolume, uid, withAlpha, fixed, decimalComma, s
 import { t, lang, locale } from './i18n.js';
 import { createTemplates, drawingStyleOf, stylePatch } from './templates.js';
 import { savedListHtml, bindSavedList, openPopover, closePopover, popoverOpen } from './saved-list.js';
+import { askConfirm } from './confirm-dialog.js';
 import { startDownload, whenDownloaded, formatBytes } from './history.js';
 
 const DAY = 86400;
@@ -76,15 +77,16 @@ function renderDrawTemplates(anchor) {
       if (e && selected()) drawTpl.view.drawings.updateSelected(stylePatch(e.data));
       closeDrawTemplates();
     },
-    onDelete: (id) => {
+    onDelete: async (id) => {
       const e = templates.get('drawing', id);
-      if (e && confirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('drawing', id); refresh(); }
+      if (e && await askConfirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('drawing', id); refresh(); }
     },
-    onSave: (name) => {
+    onSave: async (name) => {
       const cur = selected();
       if (!cur) return;
       const old = templates.find('drawing', name, cur.type);
-      if (old && !confirm(t('tpl.confirmReplace', { name: old.name }))) return;
+      if (old && !await askConfirm(t('tpl.confirmReplace', { name: old.name }), { ok: t('tpl.replace'), danger: false })) return;
+      if (selected() !== cur) return; // deselected while asking
       templates.save('drawing', name, drawingStyleOf(cur), cur.type);
       refresh();
     },

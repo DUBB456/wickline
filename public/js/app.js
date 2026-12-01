@@ -11,6 +11,7 @@ import {
 } from './chart-view.js';
 import { indicatorTemplateOf, indicatorsFromTemplate, layoutSnapshot } from './templates.js';
 import { savedListHtml, bindSavedList } from './saved-list.js';
+import { askConfirm } from './confirm-dialog.js';
 import {
   PRESETS, FIELDS, palette, presetId, isCustomized, currentMode, applyAppearance, onAppearanceChange,
   setPreset, setColor, resetColors,
@@ -883,13 +884,13 @@ bindSavedList(layoutMenu, {
     layoutMenu.hidden = true;
     if (e) loadSavedLayout(e);
   },
-  onDelete: (id) => {
+  onDelete: async (id) => {
     const e = templates.get('layout', id);
-    if (e && confirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('layout', id); renderLayoutMenu(); }
+    if (e && await askConfirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('layout', id); renderLayoutMenu(); }
   },
-  onSave: (name) => {
+  onSave: async (name) => {
     const old = templates.find('layout', name);
-    if (old && !confirm(t('tpl.confirmReplace', { name: old.name }))) return;
+    if (old && !await askConfirm(t('tpl.confirmReplace', { name: old.name }), { ok: t('tpl.replace'), danger: false })) return;
     const snap = layoutSnapshot({ ...ws, charts: views.map((v) => v.state) }, sizesEntry(layoutOf(ws.layout), paneSizes));
     const saved = templates.save('layout', name, snap);
     renderLayoutMenu();
@@ -1104,15 +1105,15 @@ bindSavedList($('#ind-list'), {
     indModal.hidden = true;
     toast(t('tpl.indApplied', { name: e.name }));
   },
-  onDelete: (id) => {
+  onDelete: async (id) => {
     const e = templates.get('indicators', id);
-    if (e && confirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('indicators', id); renderIndicatorList(); }
+    if (e && await askConfirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('indicators', id); renderIndicatorList(); }
   },
-  onSave: (name) => {
+  onSave: async (name) => {
     if (!activeView) return;
     if (!activeView.state.indicators.length) { toast(t('tpl.indNone')); return; }
     const old = templates.find('indicators', name);
-    if (old && !confirm(t('tpl.confirmReplace', { name: old.name }))) return;
+    if (old && !await askConfirm(t('tpl.confirmReplace', { name: old.name }), { ok: t('tpl.replace'), danger: false })) return;
     const saved = templates.save('indicators', name, indicatorTemplateOf(activeView.state));
     renderIndicatorList();
     if (saved) toast(t('tpl.indSaved', { name: saved.name }));

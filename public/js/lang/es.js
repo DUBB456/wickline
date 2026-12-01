@@ -1653,6 +1653,7 @@ export default {
   'tpl.delete': 'Eliminar {name}',
   'tpl.confirmDelete': '¿Eliminar «{name}»? No se puede deshacer.',
   'tpl.confirmReplace': '¿Reemplazar «{name}» guardado?',
+  'tpl.replace': 'Reemplazar',
   'tpl.layouts': 'Diseños guardados',
   'tpl.layoutName': 'Nombre de este diseño',
   'tpl.layoutsEmpty': 'Aún no hay diseños guardados. Escribe un nombre abajo para guardar los gráficos actuales.',

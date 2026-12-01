@@ -80,9 +80,9 @@ if (!process.versions.electron) {
       const image = await win.webContents.capturePage();
       writeFileSync(path.join(process.env.WICKLINE_TPL_SHOTS, `${name}.png`), image.toPNG());
     };
-    // Bars for every chart, without the network; confirm() answers yes (a hidden window can't show it).
+    // Bars for every chart, without the network. The browser's confirm() must never be used (the app asks in its own dialog).
     const fixture = `(() => {
-      window.confirm = () => true;
+      window.confirm = () => { window.__nativeConfirm = true; return false; };
       for (const v of window.__wickline.views()) {
         v.loadGen++; v.feed?.close(); v.feed = {close(){},canLoadMore:false};
         v.bars = Array.from({length:200}, (_,i) => ({time:1700000000+i*86400,open:100+i,high:104+i,low:98+i,close:102+i,volume:1000}));
@@ -134,9 +134,23 @@ if (!process.versions.electron) {
         return w.layout === '1' && w.charts?.[0]?.chartType === 'line'; })()`);
       await pointer('#layout-btn');
       await save('#layout-menu', 'one LINE');
-      await check('the same name (any case) replaces it instead of adding another', `document.querySelectorAll('#layout-menu .tpl-row').length === 1`);
-      await run(`document.querySelector('#layout-menu [data-tpl-del]').click()`);
-      await check('× deletes a saved layout', `document.querySelectorAll('#layout-menu .tpl-row').length === 0 && !!document.querySelector('#layout-menu .tpl-empty')`);
+      await check('saving over a name asks in the app\'s own dialog, with Replace focused', `!!document.querySelector('.confirm-modal') && document.querySelector('.confirm-modal [data-confirm="yes"]').textContent === 'Replace'
+        && document.activeElement === document.querySelector('.confirm-modal [data-confirm="yes"]')`);
+      await shot('confirm-replace');
+      await pointer('.confirm-modal [data-confirm="yes"]');
+      await check('Replace replaces it instead of adding another, and the menu stays open', `document.querySelectorAll('#layout-menu .tpl-row').length === 1
+        && document.querySelector('#layout-menu .tpl-name').textContent === 'one LINE' && !document.querySelector('#layout-menu').hidden && !document.querySelector('.confirm-modal')`);
+      await pointer('#layout-menu [data-tpl-del]');
+      await check('× asks before deleting, with a red Delete button', `!!document.querySelector('.confirm-modal .btn-danger') && document.querySelector('.confirm-msg').textContent.includes('one LINE')`);
+      await shot('confirm-delete');
+      await key('Escape');
+      await check('Escape cancels: the layout and the open menu stay', `!document.querySelector('.confirm-modal') && document.querySelectorAll('#layout-menu .tpl-row').length === 1 && !document.querySelector('#layout-menu').hidden`);
+      await pointer('#layout-menu [data-tpl-del]');
+      await pointer('.confirm-modal [data-confirm="no"]');
+      await check('Cancel keeps it too', `!document.querySelector('.confirm-modal') && document.querySelectorAll('#layout-menu .tpl-row').length === 1`);
+      await pointer('#layout-menu [data-tpl-del]');
+      await key('Return');
+      await check('Enter confirms: × deletes the saved layout', `!document.querySelector('.confirm-modal') && document.querySelectorAll('#layout-menu .tpl-row').length === 0 && !!document.querySelector('#layout-menu .tpl-empty')`);
       await key('Escape');
       await run(`document.querySelector('#layout-menu').hidden = true`);
 
@@ -160,8 +174,9 @@ if (!process.versions.electron) {
       })()`);
       await pointer('#ind-btn');
       await run(`document.querySelector('#ind-cats [data-cat="Templates"]').click()`);
-      await run(`document.querySelector('#ind-list [data-tpl-del]').click()`);
-      await check('× deletes an indicator template', `!!document.querySelector('#ind-list .tpl-empty')`);
+      await pointer('#ind-list [data-tpl-del]');
+      await pointer('.confirm-modal [data-confirm="yes"]');
+      await check('× then Delete removes an indicator template; the dialog stays open', `!!document.querySelector('#ind-list .tpl-empty') && !document.querySelector('#ind-modal').hidden`);
       await run(`document.querySelector('#ind-modal').hidden = true`);
 
       // --- Drawing templates ------------------------------------------------------------------
@@ -193,6 +208,9 @@ if (!process.versions.electron) {
       await check('after Reset default new drawings use the standard look again', `(() => { const x = d.items[2]; return x.color === '#FF9800' && x.width === undefined && x.style === undefined; })()`);
       await run(`d.select(d.items[0].id)`);
       await pointer('.draw-bar [data-db="tpl"]');
+      await pointer('.tpl-pop [data-tpl-del]');
+      await pointer('.confirm-modal [data-confirm="no"]');
+      await check('cancelling a style delete keeps the popover and the style', `!document.querySelector('.tpl-pop').hidden && document.querySelectorAll('.tpl-pop .tpl-row').length === 1`);
       await run(`d.select(null)`);
       await check('deselecting closes the popover', `document.querySelector('.tpl-pop').hidden`);
 
@@ -205,6 +223,7 @@ if (!process.versions.electron) {
       await check('saved layouts and drawing styles are still there after a reload', `[...document.querySelectorAll('#layout-menu .tpl-name')].some(e => e.textContent === 'Keep me')
         && JSON.parse(localStorage.getItem('wickline.drawingTemplates')).some(e => e.name === 'Red dashed' && e.tool === 'hline')`);
 
+      await check('the browser\'s native confirm box was never used', `!window.__nativeConfirm`);
       assert.deepEqual(errors, [], 'no application console errors');
       console.log(`templates UI: ${passed} checks passed`);
       win.destroy();

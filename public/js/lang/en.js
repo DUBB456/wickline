@@ -1655,6 +1655,7 @@ export default {
   'tpl.delete': 'Delete {name}',
   'tpl.confirmDelete': 'Delete "{name}"? This can\'t be undone.',
   'tpl.confirmReplace': 'Replace the saved "{name}"?',
+  'tpl.replace': 'Replace',
   'tpl.layouts': 'Saved layouts',
   'tpl.layoutName': 'Name this layout',
   'tpl.layoutsEmpty': 'No saved layouts yet. Type a name below to save the current charts.',
