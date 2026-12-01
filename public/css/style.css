@@ -256,6 +256,7 @@ body[data-resizing] .cell { pointer-events: none; }
 .charts.middle-erasing, .charts.middle-erasing * {
   cursor: default !important;
 }
+.chart-host.shift-measuring, .chart-host.shift-measuring * { cursor: crosshair !important; }
 
 /* "Go to the latest candle" (chart-view.js updateToLatest), in the corner of the price pane. */
 .to-latest {
