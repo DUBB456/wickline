@@ -202,7 +202,7 @@ export class ExchangeFeed {
 
   toChart(raw) {
     const bars = this.agg ? aggregateUtc(raw, this.tf) : raw;
-    return bars.map((b) => ({ ...b, time: b.time + this.shift }));
+    return bars.map((b) => ({ ...b, time: b.time + this.shift, utcTime: b.time }));
   }
 
   async loadInitial() {
@@ -247,7 +247,7 @@ export class ExchangeFeed {
       ws.onmessage = (ev) => {
         const m = parse(ev.data);
         if (!m) return;
-        for (const tr of this.ex.trades(m)) tick({ time: Math.floor(tr.ms / 1000) + this.shift, price: tr.price, volume: tr.size * this.size });
+        for (const tr of this.ex.trades(m)) tick({ time: Math.floor(tr.ms / 1000) + this.shift, utcTime: Math.floor(tr.ms / 1000), price: tr.price, volume: tr.size * this.size });
       };
       ws.onclose = () => {
         clearInterval(this.pingTimer);

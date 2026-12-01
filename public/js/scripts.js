@@ -2,6 +2,7 @@
 
 import { uid } from './util.js';
 import { sanitizeResult } from './script-sanitize.js';
+import { usesUtcTime } from './script-time.js';
 import { t } from './i18n.js';
 
 const KEY = 'wickline.scripts';
@@ -11,14 +12,16 @@ const TIMEOUT_MS = 3000;
 // Engine
 // ---------------------------------------------------------------------------
 
-function packBars(bars) {
+export function packBars(bars, includeUtc = false) {
   const n = bars.length;
   const data = {
     time: new Float64Array(n), open: new Float64Array(n), high: new Float64Array(n),
     low: new Float64Array(n), close: new Float64Array(n), volume: new Float64Array(n),
   };
+  if (includeUtc) data.utcTime = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     const b = bars[i];
+    if (includeUtc) data.utcTime[i] = Number.isFinite(b.utcTime) ? b.utcTime : NaN;
     data.time[i] = b.time; data.open[i] = b.open; data.high[i] = b.high;
     data.low[i] = b.low; data.close[i] = b.close; data.volume[i] = b.volume;
   }
@@ -145,7 +148,7 @@ class ScriptEngine {
     const k = key == null || key === '' ? codeKey(src) : `script:${key}`;
     return new Promise((resolve, reject) => {
       // The bars are packed now, so a run that has to wait for a worker still uses the bars of this moment.
-      this.dispatch(k, { id: ++this.seq, code: src, data: packBars(bars), inputs, ctx, timeoutMs, resolve, reject });
+      this.dispatch(k, { id: ++this.seq, code: src, data: packBars(bars, usesUtcTime(src)), inputs, ctx, timeoutMs, resolve, reject });
     });
   }
 

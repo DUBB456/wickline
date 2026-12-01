@@ -107,6 +107,26 @@ export function tzOffset(tz) {
   }
 }
 
+// Twelve Data supplies local strings, not source UTC instants. Resolve each historical wall
+// time with IANA rules, choosing the earlier instant if a fall-back hour has two matches.
+// A nonexistent spring-forward time uses the offset on the preceding day deterministically.
+export function localUtcResolver(tz, fallback = 0) {
+  let fmt;
+  try {
+    fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (!tz) return t => t - fallback;
+  } catch { return t => t - fallback; }
+  const offset = (t) => {
+    const p = Object.fromEntries(fmt.formatToParts(new Date(t * 1000)).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) / 1000 - t;
+  };
+  return (time) => {
+    const before = offset(time - 86400), after = offset(time + 86400);
+    const candidates = [...new Set([before, after])].map(off => time - off).filter(t => t + offset(t) === time);
+    return candidates.length ? Math.min(...candidates) : time - before;
+  };
+}
+
 /** "2026-11-12 15:55:00" (exchange time) → chart time; the chart shows exchange time as if it were UTC. */
 const parseTime = (s) => {
   const [d, t = '00:00:00'] = s.split(' ');
@@ -166,6 +186,8 @@ export async function tdBars(ticker, tf, { before = null, outputsize = 5000, sin
     bars = aggregateSessions(bars, tf.sec, { anchor, trimFirst: !anchor || (full && !fromDay) });
   }
   const m = j.meta || {};
+  const utcAt = pair ? (t) => t : localUtcResolver(m.exchange_timezone, tzOffset(m.exchange_timezone));
+  for (const b of bars) b.utcTime = utcAt(b.time);
   const precision = precisionFor(pair, values.slice(-50).map((v) => v.close));
   return {
     meta: {

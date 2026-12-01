@@ -1551,7 +1551,7 @@ export default {
   'ed.deleted': '「{name}」を削除しました。',
   'ed.doc.structure': '構成',
   'ed.doc.data': 'データ（配列：1本につき1つの値、古い順）',
-  'ed.doc.dataText': '{series}、<code>n</code> = バーの本数、<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。通常のJavaScriptが使えます：<code>close.map((c, i) =&gt; c - open[i])</code>。',
+  'ed.doc.dataText': '{series}、<code>n</code> = バーの本数、<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。通常のJavaScriptが使えます：<code>close.map((c, i) =&gt; c - open[i])</code>。 <code>time_utc</code> は読み取り専用の UTC エポック秒、<code>time</code> は従来どおりチャートのオフセット適用後の秒数です。',
   'ed.doc.inputs': 'インプット（インジケーターの設定に表示）',
   'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> カラーピッカー · <code>input(title, 14)</code> 数値 · <code>input(title, true)</code> チェックボックス · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> リスト。オプション：<code>min max step</code>。',
   'ed.doc.output': '出力',

@@ -196,16 +196,16 @@ test('Binance 10m from the 5m kline stream keeps the current 10m candle right', 
   // History ends inside the 10:00 bar: its first kline (10:00) is done, 10:05 is running.
   feed.remember([k('2026-11-23T09:50', 1, 1, 1, 1, 1), k('2026-11-23T09:55', 1, 1, 1, 1, 1), k('2026-11-23T10:00', 100, 110, 95, 105, 10), k('2026-11-23T10:05', 105, 106, 104, 105, 1)]);
   const live = () => { const b = feed.liveBar(); return { ...b, time: b.time - feed.shift }; };
-  assert.deepEqual(live(), { time: utc('2026-11-23T10:00'), open: 100, high: 110, low: 95, close: 105, volume: 11 });
+  assert.deepEqual(live(), { time: utc('2026-11-23T10:00'), utcTime: utc('2026-11-23T10:00'), open: 100, high: 110, low: 95, close: 105, volume: 11 });
   // Stream updates of the running kline (cumulative, as Binance sends them).
   feed.remember([k('2026-11-23T10:05', 105, 120, 104, 118, 4)]);
-  assert.deepEqual(live(), { time: utc('2026-11-23T10:00'), open: 100, high: 120, low: 95, close: 118, volume: 14 });
+  assert.deepEqual(live(), { time: utc('2026-11-23T10:00'), utcTime: utc('2026-11-23T10:00'), open: 100, high: 120, low: 95, close: 118, volume: 14 });
   // An older, smaller copy of the same kline (e.g. from a slow REST reply) doesn't undo it.
   feed.remember([k('2026-11-23T10:05', 105, 106, 104, 105, 1)]);
   assert.equal(live().close, 118);
   // Next 10m bar: starts fresh from its first kline.
   feed.remember([k('2026-11-23T10:10', 118, 119, 117, 117.5, 2)]);
-  assert.deepEqual(live(), { time: utc('2026-11-23T10:10'), open: 118, high: 119, low: 117, close: 117.5, volume: 2 });
+  assert.deepEqual(live(), { time: utc('2026-11-23T10:10'), utcTime: utc('2026-11-23T10:10'), open: 118, high: 119, low: 117, close: 117.5, volume: 2 });
   // A late update of the previous bar's last kline is ignored.
   feed.remember([k('2026-11-23T10:05', 105, 121, 104, 119, 5)]);
   assert.equal(live().time, utc('2026-11-23T10:10'));

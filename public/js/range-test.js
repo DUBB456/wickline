@@ -41,6 +41,8 @@ export async function loadRangeBars(symbol, tf, from, to, { onStep = () => {}, r
     const init = await f.loadInitial();
     check();
     const newest = init?.bars || [];
+    // These bars belong to this feed, not necessarily the active chart's current metadata.
+    run.meta = { ...init?.meta };
 
     // 1. Download what's missing, with progress (it also shows in the status bar's downloads).
     if (await d.historyReady()) {

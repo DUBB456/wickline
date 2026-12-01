@@ -930,7 +930,7 @@ export class ChartView {
     entry.lastRun = performance.now();
     const times = this.bars.map((b) => b.time);
     const dataGen = this.dataGen;
-    engine().run(script.code, this.bars, entry.inst.params, { tfSec: this.tf.sec, symbol: this.state.symbol, strategy: entry.inst.strategy }, entry.inst.scriptId)
+    engine().run(script.code, this.bars, entry.inst.params, { tfSec: this.tf.sec, symbol: this.state.symbol, tzOffset: this.meta.tzOffset, strategy: entry.inst.strategy }, entry.inst.scriptId)
       .then((res) => {
         if (this.destroyed || this.live.get(entry.inst.id) !== entry) return;
         if (dataGen !== this.dataGen) { entry.again = true; return; } // computed on bars the chart no longer shows: run again
@@ -1141,13 +1141,13 @@ export class ChartView {
    * properties as on the chart, in a worker of its own (the chart's keeps running), without plots.
    * → the engine's result (its `strategy` is the report).
    */
-  backtestBars(id, bars, { timeoutMs } = {}) {
+  backtestBars(id, bars, { timeoutMs, meta = {} } = {}) {
     const entry = this.live.get(id);
     const script = entry && scriptStore.get(entry.inst.scriptId);
     if (!script) return Promise.reject(new Error(t('chart.err.scriptDeleted')));
     if (script.community && !canRunCommunity()) return Promise.reject(new Error(t('chart.err.communityDesktopOnly')));
     return engine().run(script.code, bars, entry.inst.params,
-      { tfSec: this.tf.sec, symbol: this.state.symbol, strategy: entry.inst.strategy, noPlots: true },
+      { tfSec: this.tf.sec, symbol: this.state.symbol, tzOffset: meta.tzOffset, strategy: entry.inst.strategy, noPlots: true },
       `range:${entry.inst.scriptId}`, { timeoutMs });
   }
 
@@ -1759,7 +1759,7 @@ export class ChartView {
   }
 
   /** A single trade: moves the current bar (or starts the next one) right away. */
-  applyTick({ time, price, volume = 0 }) {
+  applyTick({ time, utcTime, price, volume = 0 }) {
     if (this.replay) return;
     const n = this.bars.length;
     if (!n || !Number.isFinite(price)) return;
@@ -1775,7 +1775,8 @@ export class ChartView {
       };
       this.markDirty(n - 1);
     } else if (bucket > last.time) {
-      this.bars.push({ time: bucket, open: price, high: price, low: price, close: price, volume });
+      const instant = Number.isFinite(utcTime) ? utcTime : time - (Number.isFinite(this.meta.tzOffset) ? this.meta.tzOffset : 0);
+      this.bars.push({ time: bucket, utcTime: instant + bucket - time, open: price, high: price, low: price, close: price, volume });
       this.markDirty(n);
     }
     this.lastTickAt = Date.now();
@@ -1823,7 +1824,7 @@ export class ChartView {
         const cur = this.bars[i]; // the streamed price is newer than a polled bar
         b = { ...nb, close: cur.close, high: Math.max(nb.high, cur.high), low: Math.min(nb.low, cur.low), volume: Math.max(nb.volume, cur.volume) };
       }
-      if (!sameBar(this.bars[i], b)) { this.bars[i] = { ...b }; this.markDirty(i); }
+      if (!sameBar(this.bars[i], b) || (Number.isFinite(b.utcTime) && b.utcTime !== this.bars[i].utcTime)) { this.bars[i] = { ...b }; this.markDirty(i); }
     }
   }
 

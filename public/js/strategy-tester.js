@@ -180,11 +180,11 @@ export class StrategyTester {
       if (!bars) {
         bars = await loadRangeBars(view.state.symbol, view.tf, from, to, { onStep: progress, run: run.handle });
         if (this.range.run !== run) return;
-        this.range.cache = { key, bars };
+        this.range.cache = { key, bars, meta: run.handle.meta };
       }
       if (bars.length < 2) throw new Error(t('st.range.noBars'));
       progress({ step: 'test', bars: bars.length });
-      const res = await view.backtestBars(entry.inst.id, bars, { timeoutMs: rangeTimeout(bars.length) });
+      const res = await view.backtestBars(entry.inst.id, bars, { timeoutMs: rangeTimeout(bars.length), meta: this.range.cache.meta });
       if (this.range.run !== run) return;
       if (!res.strategy) throw new Error(t('st.range.notStrategy'));
       this.range.results.set(entry.inst.id, {

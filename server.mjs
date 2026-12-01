@@ -156,6 +156,17 @@ function sessionOpens(m, off, prepost) {
   };
 }
 
+// Grouped chart buckets can start before their first trade. Resolve that start with the
+// exchange's historical offset; an unchanged timestamp keeps its exact provider instant.
+export function chartBucketUtc(tz, off) {
+  return (time, source) => {
+    if (time === source.time) return source.utcTime;
+    const estimate = source.utcTime + time - source.time;
+    const utc = time - offsetAt(tz, estimate, off);
+    return time - offsetAt(tz, utc, off);
+  };
+}
+
 function normalizeChart(json, tfCfg) {
   const res = json?.chart?.result?.[0];
   if (!res) throw Object.assign(new Error(json?.chart?.error?.description || 'No data'), { status: 404 });
@@ -173,7 +184,7 @@ function normalizeChart(json, tfCfg) {
     if (o == null || h == null || l == null || c == null) continue;
     let t = ts[i] + offsetAt(tz, ts[i], off);
     if (tfCfg.daily) t = Math.floor(t / DAY) * DAY;
-    bars.push({ time: t, open: o, high: h, low: l, close: c, volume: q.volume?.[i] ?? 0 });
+    bars.push({ time: t, utcTime: ts[i], open: o, high: h, low: l, close: c, volume: q.volume?.[i] ?? 0 });
   }
   bars.sort((a, b) => a.time - b.time);
 
@@ -223,7 +234,7 @@ function normalizeChart(json, tfCfg) {
   const base = bars; // before grouping: what downloaded history keeps (recordYahoo)
   if (tfCfg.aggregate) {
     const anchor = sess.starts.length ? (t) => sessionStart(t, null, sess.starts) : null;
-    bars = aggregateSessions(bars, tfCfg.aggregate, { anchor });
+    bars = aggregateSessions(bars, tfCfg.aggregate, { anchor, utcAt: chartBucketUtc(tz, off) });
   }
 
   const out = {
@@ -369,7 +380,9 @@ async function yahooOlder({ symbol, tf, prepost, before, count, from, force, for
   const info = yahooInfo.get(symbol);
   if (!info) return { bars: [], done: true, ask: null };
   const toUtc = (c) => c - offsetAt(info.tz, c - info.off, info.off);
-  const toChart = (b) => ({ ...b, time: b.time + offsetAt(info.tz, b.time, info.off) });
+  // Stored history's time is UTC, including caches created before utcTime existed.
+  const toChart = (b) => ({ ...b, utcTime: b.time, time: b.time + offsetAt(info.tz, b.time, info.off) });
+  const utcAt = chartBucketUtc(info.tz, info.off);
   const opts = { before: toUtc(before), from: from != null ? toUtc(from) : null, force };
   // forward: bars from `from` on (a replay far back plays through these), else the ones before `before`.
   const get = (key, n) => (forward ? history.window(key, { from: opts.from, count: n, force }) : history.older(key, { ...opts, count: n }));
@@ -380,12 +393,12 @@ async function yahooOlder({ symbol, tf, prepost, before, count, from, force, for
     r = await get(alp, Math.ceil(count * (t.sec / 60) * (prepost ? 1.3 : 2.6)));
     const mins = r.bars.filter((b) => inUsSession(b.time, prepost)).map(toChart);
     const open = (prepost ? 4 : 9.5) * 3600;
-    bars = t.sec > 60 ? aggregateSessions(mins, t.sec, { anchor: (x) => sessionStart(x, open), trimFirst: true }) : mins;
+    bars = t.sec > 60 ? aggregateSessions(mins, t.sec, { anchor: (x) => sessionStart(x, open), trimFirst: true, utcAt }) : mins;
   } else {
     const key = { provider: 'yahoo', symbol, interval: cfg.interval + (prepost ? '+ext' : '') };
     r = await get(key, count * (cfg.aggregate ? cfg.aggregate / cfg.spacing : 1));
     const base = r.bars.map(toChart);
-    bars = cfg.aggregate ? aggregateSessions(base, cfg.aggregate, { anchor: info.sessionOpen != null ? (x) => sessionStart(x, info.sessionOpen) : null, trimFirst: true }) : base;
+    bars = cfg.aggregate ? aggregateSessions(base, cfg.aggregate, { anchor: info.sessionOpen != null ? (x) => sessionStart(x, info.sessionOpen) : null, trimFirst: true, utcAt }) : base;
   }
   // A US stock or ETF read from what Yahoo keeps because no Alpaca key is set: a free key would give
   // it 1-minute history back to 2016 (the page says so where the history runs out).

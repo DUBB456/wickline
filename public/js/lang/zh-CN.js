@@ -1551,7 +1551,7 @@ export default {
   'ed.deleted': '已删除“{name}”。',
   'ed.doc.structure': '结构',
   'ed.doc.data': '数据（数组，每根K线一个值，从旧到新）',
-  'ed.doc.dataText': '{series}，<code>n</code> = K线数量，<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。可使用普通 JavaScript：<code>close.map((c, i) =&gt; c - open[i])</code>。',
+  'ed.doc.dataText': '{series}，<code>n</code> = K线数量，<code>symbol</code>、<code>timeframe.seconds</code>、<code>timeframe.intraday</code>。可使用普通 JavaScript：<code>close.map((c, i) =&gt; c - open[i])</code>。 <code>time_utc</code> 是只读的 UTC 纪元秒数，<code>time</code> 仍为图表偏移秒数。',
   'ed.doc.inputs': '输入（显示在指标设置中）',
   'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> 颜色选择器 · <code>input(title, 14)</code> 数字 · <code>input(title, true)</code> 复选框 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 列表。选项：<code>min max step</code>。',
   'ed.doc.output': '输出',

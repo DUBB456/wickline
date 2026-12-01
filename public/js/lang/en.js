@@ -1553,7 +1553,7 @@ export default {
   'ed.deleted': 'Deleted “{name}”.',
   'ed.doc.structure': 'Structure',
   'ed.doc.data': 'Data (arrays, one value per bar, oldest first)',
-  'ed.doc.dataText': '{series}, <code>n</code> = number of bars, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Use normal JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>.',
+  'ed.doc.dataText': '{series}, <code>n</code> = number of bars, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. Use normal JavaScript: <code>close.map((c, i) =&gt; c - open[i])</code>. <code>time_utc</code> is read-only UTC epoch seconds; <code>time</code> remains chart-offset seconds.',
   'ed.doc.inputs': 'Inputs (shown in the indicator\'s settings)',
   'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> color picker · <code>input(title, 14)</code> number · <code>input(title, true)</code> checkbox · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> list. Options: <code>min max step</code>.',
   'ed.doc.output': 'Output',

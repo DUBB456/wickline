@@ -153,7 +153,7 @@ class BinanceFeed {
   /** UTC klines → chart bars (grouped when the timeframe isn't native, in the viewer's time). */
   toChart(raw) {
     const bars = this.plan.agg ? aggregateUtc(raw, this.tf) : raw;
-    return bars.map((b) => ({ ...b, time: b.time + this.shift }));
+    return bars.map((b) => ({ ...b, utcTime: b.time, time: b.time + this.shift }));
   }
 
   /**
@@ -207,7 +207,7 @@ class BinanceFeed {
   liveBar() {
     const parts = [...this.recent.values()].sort((a, b) => a.time - b.time);
     if (!parts.length) return null;
-    return { ...groupBars(parts, () => this.liveStart)[0], time: this.liveStart + this.shift };
+    return { ...groupBars(parts, () => this.liveStart)[0], utcTime: this.liveStart, time: this.liveStart + this.shift };
   }
 
   async symbolInfo() {
@@ -334,11 +334,11 @@ class BinanceFeed {
       ws.onmessage = (ev) => {
         const d = JSON.parse(ev.data).data;
         if (!d) return;
-        if (d.e === 'aggTrade') tick({ time: Math.floor(d.T / 1000) + this.shift, price: +d.p, volume: +d.q });
+        if (d.e === 'aggTrade') tick({ time: Math.floor(d.T / 1000) + this.shift, utcTime: Math.floor(d.T / 1000), price: +d.p, volume: +d.q });
         else if (d.k) {
           const k = d.k;
           const raw = { time: Math.floor(k.t / 1000), open: +k.o, high: +k.h, low: +k.l, close: +k.c, volume: +k.v };
-          if (!this.plan.agg) { bars([{ ...raw, time: raw.time + this.shift }]); return; }
+          if (!this.plan.agg) { bars([{ ...raw, utcTime: raw.time, time: raw.time + this.shift }]); return; }
           this.remember([raw]);
           if (this.seeded) emitLive();
         }
@@ -409,7 +409,7 @@ class CoinbaseFeed {
   /** UTC candles → chart bars; a grouped first bar missing its start is dropped (timeframes.js). */
   toChart(raw) {
     const bars = this.agg ? aggregateUtc(raw, this.tf) : raw;
-    return bars.map((b) => ({ ...b, time: b.time + this.shift }));
+    return bars.map((b) => ({ ...b, utcTime: b.time, time: b.time + this.shift }));
   }
 
   async loadInitial() {
@@ -452,7 +452,7 @@ class CoinbaseFeed {
       ws.onmessage = (ev) => {
         const m = JSON.parse(ev.data);
         if (m.type === 'match' || m.type === 'last_match') {
-          tick({ time: Math.floor(Date.parse(m.time) / 1000) + this.shift, price: +m.price, volume: +m.size });
+          tick({ time: Math.floor(Date.parse(m.time) / 1000) + this.shift, utcTime: Math.floor(Date.parse(m.time) / 1000), price: +m.price, volume: +m.size });
         }
       };
       ws.onclose = () => {
@@ -667,7 +667,7 @@ class YahooFeed {
         if (this.dayVolume != null && t.v >= this.dayVolume) volume = t.v - this.dayVolume;
         this.dayVolume = t.v;
       }
-      tick({ time: Math.floor(t.t / 1000) + this.tzOffset, price: t.p, volume });
+      tick({ time: Math.floor(t.t / 1000) + this.tzOffset, utcTime: Math.floor(t.t / 1000), price: t.p, volume });
     });
 
     // Re-sync with official bars now and then. On a static site this spends the visitor's

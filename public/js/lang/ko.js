@@ -1551,7 +1551,7 @@ export default {
   'ed.deleted': '“{name}” 삭제됨.',
   'ed.doc.structure': '구조',
   'ed.doc.data': '데이터 (배열, 봉마다 값 하나, 오래된 순)',
-  'ed.doc.dataText': '{series}, <code>n</code> = 봉 개수, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. 일반 JavaScript를 사용하세요: <code>close.map((c, i) =&gt; c - open[i])</code>.',
+  'ed.doc.dataText': '{series}, <code>n</code> = 봉 개수, <code>symbol</code>, <code>timeframe.seconds</code>, <code>timeframe.intraday</code>. 일반 JavaScript를 사용하세요: <code>close.map((c, i) =&gt; c - open[i])</code>. <code>time_utc</code>는 읽기 전용 UTC 에포크 초이며, <code>time</code>은 차트 오프셋이 적용된 초를 유지합니다.',
   'ed.doc.inputs': '입력 (지표 설정에 표시)',
   'ed.doc.inputsText': '<code>input(title, \'#000000\', { type: \'color\' })</code> 색상 선택기 · <code>input(title, 14)</code> 숫자 · <code>input(title, true)</code> 체크박스 · <code>input(title, \'EMA\', { options: [\'EMA\', \'SMA\'] })</code> 목록. 옵션: <code>min max step</code>.',
   'ed.doc.output': '출력',
