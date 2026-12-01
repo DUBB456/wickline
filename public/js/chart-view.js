@@ -454,6 +454,13 @@ export class ChartView {
     return { x, y };
   }
 
+  middleEraseTarget(e, hit) {
+    if (!this.chartEl.contains(hit)) return null;
+    const pane = this.chart.panes()[0]?.getHTMLElement();
+    const point = !this.replayPick && !this.drag && pane?.contains(hit) ? this.paneCoords(e) : null;
+    return { layer: this.drawings, host: this.chartEl, point };
+  }
+
   // --- events ----------------------------------------------------------------
   bindEvents() {
     this.el.addEventListener('pointerdown', (e) => {

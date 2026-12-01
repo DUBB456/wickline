@@ -8,6 +8,7 @@ A free, open-source charting platform.
 - 100 built-in indicators, plus your own indicators and strategies written in JavaScript, with backtesting.
 - **Collapsible indicator legend:** click the small up arrow below a chart's indicator labels to collapse its overlay and pane labels; click the down arrow and count to expand. Indicators keep drawing and updating. Each chart remembers its own choice across symbols, timeframes, layouts and restarts. The button also works with Tab, Enter and Space.
 - Drawing tools, price alerts and multi-chart layouts.
+- **Middle-button quick delete:** click the mouse wheel on a drawing to remove it, or hold it and sweep over drawings. Locked drawings and indicators are left untouched. The pointer stays a normal arrow while held; the current tool and unfinished drawing are preserved within the same chart. Switching charts cancels the previous chart's unfinished drawing as usual. Changes save through the existing storage, with one undo step per gesture and chart.
 - A community library: publish your scripts for everyone, and add other people's with one click.
 - No account, no API keys, no subscription.
 

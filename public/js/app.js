@@ -15,6 +15,7 @@ import {
 } from './theme.js';
 import { TOOLS, MAGNET_MODES } from './drawings.js';
 import { FavoriteToolsState, FavoriteToolsBar } from './favorite-tools.js';
+import { MiddleMouseEraser } from './middle-mouse-eraser.js';
 import { SymbolSearch } from './search.js';
 import { QuoteList } from './quote-list.js';
 import { cleanList, isSection, sectionName, symbolsOf, addSection, renameSection, removeSection, moveEntry } from './watchlist.js';
@@ -178,6 +179,15 @@ const views = [];
 let activeView = null;
 let maximized = null;
 let crosshairOwner = null;
+
+// Resolve the real element under the pointer, even while the workspace owns pointer capture.
+new MiddleMouseEraser(chartsEl, (event) => {
+  const hit = document.elementFromPoint(event.clientX, event.clientY);
+  const view = views.find((v) => !v.destroyed && v.el.contains(hit));
+  if (!view) return null;
+  const target = view.middleEraseTarget(event, hit);
+  return target && { ...target, activate: () => setActive(view) };
+});
 
 function createView(state) {
   const v = new ChartView(chartsEl, state, {
