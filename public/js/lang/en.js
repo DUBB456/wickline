@@ -569,6 +569,7 @@ export default {
   'search.title.compare': 'Compare symbol',
   'search.title.alert': 'Symbol for the alert',
   'search.popular': 'Popular',
+  'search.cryptocap': 'Crypto market cap & dominance',
   'search.searching': 'Searching…',
   'search.typeToSearch': 'Type to search.',
   'search.dataFrom': 'Data from {source}',
@@ -1637,4 +1638,16 @@ export default {
   'comm.pub.opened': 'GitHub opened in your browser: press “Submit new issue” to publish.',
   'comm.pub.openedPaste': 'GitHub opened in your browser. The script is long, so paste it into the Code box, then press “Submit new issue”.',
   'comm.pub.openedPasteCopied': 'GitHub opened in your browser. The script is long, so paste it into the Code box (it’s on your clipboard), then press “Submit new issue”.',
+
+  // Crypto market cap and dominance (js/cryptocap.js)
+  'cryptocap.name.total': 'Crypto total market cap',
+  'cryptocap.name.total2': 'Crypto market cap excluding BTC',
+  'cryptocap.name.total3': 'Crypto market cap excluding BTC and ETH',
+  'cryptocap.name.btcD': 'Bitcoin dominance, %',
+  'cryptocap.name.ethD': 'Ethereum dominance, %',
+  'cryptocap.name.usdtD': 'Tether dominance, %',
+  'cryptocap.err.server': 'Crypto market cap charts need the Wickline server (the desktop app has it built in).',
+  'cryptocap.err.unavailable': 'CoinMarketCap data is unavailable right now: {reason}',
+  'cryptocap.err.daily': 'Crypto market cap is daily data: choose a daily, weekly or monthly timeframe.',
+  'cryptocap.err.unknown': 'Unknown symbol CRYPTOCAP:{symbol}. Available: TOTAL, TOTAL2, TOTAL3, BTC.D, ETH.D, USDT.D.',
 };

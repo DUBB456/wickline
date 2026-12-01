@@ -1,5 +1,6 @@
 import { searchCrypto, searchYahoo, warmSymbolLists, parseSymbol } from './datafeed.js';
 import { isServerMode } from './env.js';
+import { CRYPTOCAP_IDS, cryptocapRow, searchCryptocap } from './cryptocap.js';
 import { $, esc } from './util.js';
 import { t, lang } from './i18n.js';
 
@@ -50,6 +51,7 @@ function sourceOf(r) {
   if (src === 'COINBASE') return { key: 'coinbase', label: 'Coinbase' };
   if (src === 'BYBIT' || src === 'BYBITF') return { key: 'bybit', label: src === 'BYBIT' ? 'Bybit' : 'Bybit Futures' };
   if (src === 'OKX' || src === 'OKXF') return { key: 'okx', label: src === 'OKX' ? 'OKX' : 'OKX Futures' };
+  if (src === 'CRYPTOCAP') return { key: 'cmc', label: 'CoinMarketCap' };
   return isServerMode() ? { key: 'yahoo', label: 'Yahoo' } : { key: 'twelvedata', label: 'Twelve Data' };
 }
 
@@ -146,13 +148,15 @@ export class SymbolSearch {
   }
 
   render(q) {
-    const rows = q ? mergeResults([this.yahoo, this.crypto], q) : POPULAR;
+    // Empty: the popular symbols, then crypto market cap and dominance in a section of their own.
+    const rows = q ? mergeResults([this.yahoo, this.crypto, searchCryptocap(q)], q) : [...POPULAR, ...CRYPTOCAP_IDS.map(cryptocapRow)];
     this.rows = rows;
     let html = q ? '' : `<div class="sr-section">${t('search.popular')}</div>`;
     rows.forEach((r, i) => {
+      if (!q && i === POPULAR.length) html += `<div class="sr-section">${t('search.cryptocap')}</div>`;
       const src = sourceOf(r);
       // Crypto rows: the exchange is the source. Others: the exchange, then where the data comes from.
-      const exch = ['binance', 'coinbase', 'bybit', 'okx'].includes(src.key) ? '' : shortExchange(r.exchange);
+      const exch = ['binance', 'coinbase', 'bybit', 'okx', 'cmc'].includes(src.key) ? '' : shortExchange(r.exchange);
       html += `<div class="sr-row" data-i="${i}">
           <span class="sr-ticker">${esc(r.ticker)}</span>
           <span class="sr-name">${esc(r.name)}</span>

@@ -394,11 +394,13 @@ export class ChartView {
   get lastBar() { return this.bars[this.bars.length - 1]; }
   mainValueAt(i) { return this.state.chartType === 'heikin' && this.ha[i] ? this.ha[i].close : this.bars[i]?.close; }
 
+  // meta.compact: values in the trillions (crypto market cap) read as 2.04T, like volume.
   priceFormat() {
+    if (this.meta.compact) return { type: 'custom', formatter: formatVolume, minMove: 1 };
     return priceFormatOf(this.meta.precision ?? 2);
   }
 
-  formatPrice(v) { return formatNumber(v, this.meta.precision ?? 2); }
+  formatPrice(v) { return this.meta.compact ? formatVolume(v) : formatNumber(v, this.meta.precision ?? 2); }
 
   indicatorFormat(def) {
     if (def.format === 'volume') return { type: 'custom', formatter: formatVolume, minMove: 1 };
@@ -410,6 +412,7 @@ export class ChartView {
     if (!Number.isFinite(v)) return '—';
     if (def.format === 'volume') return formatVolume(v);
     if (def.precision != null) return formatNumber(v, def.precision);
+    if (this.meta.compact) return formatVolume(v); // in the chart's own units (an EMA of TOTAL: 742.46B)
     const p = this.meta.precision ?? 2;
     return formatNumber(v, Math.abs(v) < 1 && p < 4 ? 4 : p);
   }

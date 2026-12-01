@@ -567,6 +567,7 @@ export default {
   'search.title.compare': '比較銘柄',
   'search.title.alert': 'アラートの銘柄',
   'search.popular': '人気',
+  'search.cryptocap': '暗号資産の時価総額とドミナンス',
   'search.searching': '検索中…',
   'search.typeToSearch': '入力して検索します。',
   'search.dataFrom': '{source}のデータ',
@@ -1635,4 +1636,16 @@ export default {
   'comm.pub.opened': 'ブラウザーでGitHubを開きました。「Submit new issue」を押すと公開されます。',
   'comm.pub.openedPaste': 'ブラウザーでGitHubを開きました。スクリプトが長いため、Code欄に貼り付けてから「Submit new issue」を押してください。',
   'comm.pub.openedPasteCopied': 'ブラウザーでGitHubを開きました。スクリプトが長いため、Code欄に貼り付けて（クリップボードにコピー済み）から「Submit new issue」を押してください。',
+
+  // Crypto market cap and dominance (js/cryptocap.js)
+  'cryptocap.name.total': '暗号資産の総時価総額',
+  'cryptocap.name.total2': 'BTCを除く暗号資産の時価総額',
+  'cryptocap.name.total3': 'BTCとETHを除く暗号資産の時価総額',
+  'cryptocap.name.btcD': 'ビットコインのドミナンス（%）',
+  'cryptocap.name.ethD': 'イーサリアムのドミナンス（%）',
+  'cryptocap.name.usdtD': 'テザーのドミナンス（%）',
+  'cryptocap.err.server': '暗号資産の時価総額チャートにはWicklineのサーバーが必要です（デスクトップアプリに内蔵されています）。',
+  'cryptocap.err.unavailable': 'CoinMarketCapのデータを現在取得できません：{reason}',
+  'cryptocap.err.daily': '暗号資産の時価総額は日次データです。日足、週足、月足を選んでください。',
+  'cryptocap.err.unknown': '不明なシンボル CRYPTOCAP:{symbol}。利用可能：TOTAL、TOTAL2、TOTAL3、BTC.D、ETH.D、USDT.D',
 };
