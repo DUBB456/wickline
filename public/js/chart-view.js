@@ -374,6 +374,7 @@ export class ChartView {
       formatPrice: (v) => this.formatPrice(v),
       onToolChange: (t) => this.hooks.onToolChange?.(this, t),
       onSelect: (d) => this.showDrawBar(d),
+      onHistoryChange: () => this.hooks.onDrawingHistory?.(this),
       theme: { bg: THEMES[currentTheme].bg, text: THEMES[currentTheme].strong },
     });
     this.countdown = new Countdown(this, { up: CANDLES.up, down: CANDLES.down });

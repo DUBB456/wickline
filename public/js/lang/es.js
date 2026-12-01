@@ -1,5 +1,7 @@
 // Spanish UI text (js/i18n.js). Same keys as en.js; keep every {placeholder}.
 export default {
+  'app.hdr.undo': 'Deshacer dibujo (Ctrl/Cmd+Z)',
+  'app.hdr.redo': 'Rehacer dibujo (Ctrl/Cmd+Shift+Z)',
   'draw.favorites.title': 'Herramientas de dibujo favoritas',
   'draw.favorites.add': 'Añadir {tool} a favoritos',
   'draw.favorites.remove': 'Quitar {tool} de favoritos',

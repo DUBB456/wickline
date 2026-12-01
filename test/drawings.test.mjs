@@ -569,6 +569,72 @@ ok('undo / redo: the history keeps the last 100 steps', () => {
   assert.equal(l.items.length, 5);
 });
 
+ok('history availability follows edits, undo, redo and a new edit after undo', () => {
+  const l = makeLayer();
+  const states = [];
+  l.onHistoryChange = () => states.push([l.canUndo, l.canRedo]);
+  assert.equal(l.canUndo, false);
+  assert.equal(l.canRedo, false);
+  place(l, 'hline', { x: 100, y: 100 }, { x: 100, y: 100 });
+  assert.deepEqual(states.at(-1), [true, false]);
+  l.undo();
+  assert.deepEqual(states.at(-1), [false, true]);
+  l.redo();
+  assert.deepEqual(states.at(-1), [true, false]);
+  l.undo();
+  place(l, 'hline', { x: 100, y: 200 }, { x: 100, y: 200 });
+  assert.deepEqual(states.at(-1), [true, false]);
+});
+
+ok('history availability includes cancelling a preview and blocks redo until it is cancelled', () => {
+  const l = makeLayer();
+  const states = [];
+  l.onHistoryChange = () => states.push([l.canUndo, l.canRedo]);
+  place(l, 'hline', { x: 100, y: 100 }, { x: 100, y: 100 });
+  l.undo();
+  l.setTool('trend');
+  l.handleClick({ point: { x: 100, y: 300 } });
+  assert.deepEqual(states.at(-1), [true, false]);
+  l.undo();
+  assert.equal(l.pending, null);
+  assert.deepEqual(states.at(-1), [false, true]);
+  l.setTool('trend');
+  l.handleClick({ point: { x: 100, y: 300 } });
+  l.setTool('cursor');
+  assert.deepEqual(states.at(-1), [false, true]);
+});
+
+ok('history availability blocks both actions during handle and body drags, then restores them', () => {
+  for (const at of [{ x: 100, y: 300 }, { x: 350, y: 300 }]) {
+    const l = makeLayer();
+    const states = [];
+    l.onHistoryChange = () => states.push([l.canUndo, l.canRedo]);
+    place(l, 'trend', { x: 100, y: 300 }, { x: 600, y: 300 });
+    assert.equal(l.beginDrag(at.x, at.y), true);
+    assert.deepEqual(states.at(-1), [false, false]);
+    l.endDrag();
+    assert.deepEqual(states.at(-1), [true, false]);
+    l.undo();
+    assert.equal(l.items.length, 0, 'a click without moving must not add an undo step');
+  }
+});
+
+ok('history availability updates when switching symbol contexts and stays read-only', () => {
+  const l = makeLayer();
+  const states = [];
+  l.onHistoryChange = () => states.push([l.canUndo, l.canRedo]);
+  place(l, 'hline', { x: 100, y: 100 }, { x: 100, y: 100 });
+  l.undo();
+  l.setContext('OTHER', 1000);
+  assert.deepEqual(states.at(-1), [false, false]);
+  l.setContext('TEST', 1000);
+  assert.deepEqual(states.at(-1), [false, true]);
+  const empty = new DrawingLayer({ formatPrice: String });
+  assert.equal(empty.canUndo, false);
+  assert.equal(empty.canRedo, false);
+  assert.equal(empty._histories.size, 0, 'reading availability must not create a history');
+});
+
 ok('the tools are registered', () => {
   assert.equal(TOOLS.arrowUp.points, 1);
   assert.equal(TOOLS.arrowDown.points, 1);

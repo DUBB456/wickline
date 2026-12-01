@@ -22,7 +22,8 @@
     "test:e2e:favorites": "node test/favorite-tools.e2e.mjs",
     "test:e2e:markers": "electron test/script-markers.e2e.mjs",
     "test:e2e:eraser": "node test/middle-mouse-eraser.e2e.mjs",
-    "test:e2e:measure": "node test/shift-measure.e2e.mjs"
+    "test:e2e:measure": "node test/shift-measure.e2e.mjs",
+    "test:e2e:history": "node test/drawing-history.e2e.mjs"
   },
   "engines": {
     "node": ">=22"

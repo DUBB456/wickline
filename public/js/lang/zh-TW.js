@@ -1,5 +1,7 @@
 // Traditional Chinese UI text (js/i18n.js). Same keys as en.js; keep every {placeholder}.
 export default {
+  'app.hdr.undo': '復原繪圖 (Ctrl/Cmd+Z)',
+  'app.hdr.redo': '重做繪圖 (Ctrl/Cmd+Shift+Z)',
   'draw.favorites.title': '常用繪圖工具',
   'draw.favorites.add': '收藏{tool}',
   'draw.favorites.remove': '取消收藏{tool}',

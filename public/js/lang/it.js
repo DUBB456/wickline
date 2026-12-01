@@ -1,5 +1,7 @@
 // Italian UI text (js/i18n.js). Same keys as en.js; keep every {placeholder}.
 export default {
+  'app.hdr.undo': 'Annulla disegno (Ctrl/Cmd+Z)',
+  'app.hdr.redo': 'Ripeti disegno (Ctrl/Cmd+Shift+Z)',
   'draw.favorites.title': 'Strumenti di disegno preferiti',
   'draw.favorites.add': 'Aggiungi {tool} ai preferiti',
   'draw.favorites.remove': 'Rimuovi {tool} dai preferiti',
