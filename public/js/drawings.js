@@ -88,12 +88,20 @@ function extend(x1, y1, x2, y2, both) {
   return [sx[0], sx[1], ex[0], ex[1]];
 }
 
+const DRAG_PX = 3; // a press that moves less than this is a click (select), not a drag
+const CHANGED_EVENT = 'wickline:drawings'; // same page: another chart saved this symbol's drawings (a pop-out gets `storage`)
+
 const store = {
+  /** The saved JSON text, or null when nothing is saved (or storage is unavailable). */
+  raw(key) {
+    try { return localStorage.getItem(`wickline.drawings.${key}`); } catch { return null; }
+  },
   load(key) {
     try { return JSON.parse(localStorage.getItem(`wickline.drawings.${key}`)) || []; } catch { return []; }
   },
   save(key, json) {
     try { localStorage.setItem(`wickline.drawings.${key}`, json); } catch { /* ignore */ }
+    try { window.dispatchEvent(new CustomEvent(CHANGED_EVENT, { detail: { key } })); } catch { /* no window */ }
   },
 };
 
@@ -155,7 +163,14 @@ export class DrawingLayer {
     this._request = requestUpdate;
     this._onKey = (e) => { if (e.key === 'Shift') this.setShift(e.type === 'keydown'); };
     this._onBlur = () => this.setShift(false);
+    // Another chart (or a pop-out) saved drawings for this symbol: pick them up instead of overwriting them later.
+    this._onStore = (e) => {
+      const key = e.type === CHANGED_EVENT ? e.detail?.key : String(e.key || '').replace(/^wickline\.drawings\./, '');
+      if (this.key && key === this.key) this._syncStored();
+    };
     if (typeof window !== 'undefined') {
+      window.addEventListener(CHANGED_EVENT, this._onStore);
+      window.addEventListener('storage', this._onStore);
       window.addEventListener('keydown', this._onKey);
       window.addEventListener('keyup', this._onKey);
       window.addEventListener('blur', this._onBlur);
@@ -166,6 +181,8 @@ export class DrawingLayer {
     this.series = null;
     this._request = null;
     if (typeof window !== 'undefined') {
+      window.removeEventListener(CHANGED_EVENT, this._onStore);
+      window.removeEventListener('storage', this._onStore);
       window.removeEventListener('keydown', this._onKey);
       window.removeEventListener('keyup', this._onKey);
       window.removeEventListener('blur', this._onBlur);
@@ -359,8 +376,23 @@ export class DrawingLayer {
     return h;
   }
 
+  /** If the saved drawings are not what this chart last saw (another chart changed them), load them and restart the history. */
+  _syncStored() {
+    if (!this.key || this.drag || store.raw(this.key) == null) return false;
+    const h = this._history(), stored = snapshot(store.load(this.key).filter((d) => TOOLS[d.type]));
+    if (h.last === stored) return false;
+    this.items = JSON.parse(stored); // a drawing being placed here (pending) isn't in items: it stays
+    Object.assign(h, { undo: [], redo: [], last: stored, mark: null });
+    const keep = this.items.some((d) => d.id === this.selectedId) ? this.selectedId : null;
+    this.selectedId = undefined;
+    this.select(keep);
+    this._changed(false);
+    return true;
+  }
+
   _travel(from, to) {
     if (!this.key) return false;
+    this._syncStored();
     const h = this._history();
     if (!h[from].length) return false;
     h[to].push(h.last);
@@ -653,7 +685,7 @@ export class DrawingLayer {
     if (sel && !sel.locked) {
       const h = this._handles(sel).find(([, hx, hy]) => Math.hypot(hx - x, hy - y) <= HANDLE_PX);
       if (h) {
-        this.drag = { item: sel, handle: h[0], start: this._point(x, y, false), orig: clone(sel) };
+        this.drag = { item: sel, handle: h[0], start: this._point(x, y, false), orig: clone(sel), x0: x, y0: y, moved: false };
         this.onHistoryChange?.();
         return !!this.drag.start;
       }
@@ -663,7 +695,7 @@ export class DrawingLayer {
     this.select(id);
     const item = this.selected;
     if (item.locked) return false; // selected, but it stays where it is
-    this.drag = { item, handle: 'body', start: this._point(x, y, false), orig: clone(item) };
+    this.drag = { item, handle: 'body', start: this._point(x, y, false), orig: clone(item), x0: x, y0: y, moved: false };
     this.onHistoryChange?.();
     return !!this.drag.start;
   }
@@ -673,6 +705,8 @@ export class DrawingLayer {
     if (!d) return;
     this._lastXY = { x, y };
     if (shift != null) this.shift = shift;
+    if (!d.moved && Math.hypot(x - d.x0, y - d.y0) < DRAG_PX) return; // still a click
+    d.moved = true;
     const pt = this._point(x, y, false, d.handle !== 'body');
     if (!pt) return;
     const { item, orig } = d;
@@ -697,9 +731,13 @@ export class DrawingLayer {
 
   endDrag() {
     if (!this.drag) return;
+    const { moved, item, orig } = this.drag;
     this.drag = null;
     this._setHint(null);
-    this._changed(true);
+    if (!moved) {
+      for (const k of POINT_KEYS) { if (orig[k]) item[k] = orig[k]; } // never moved: nothing to save, redo stays
+      this._changed(false);
+    } else this._changed(true);
     this.onSelect?.(this.selected);
   }
 

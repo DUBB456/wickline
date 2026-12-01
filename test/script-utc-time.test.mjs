@@ -178,7 +178,7 @@ for (const lang of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de', 'es', 'fr', 'it', 
 }
 const tester = { current: () => ({ entry }), view: { ...view, backtestBars: async (...args) => { call = args; return { strategy: {} }; } },
   fromInput: { value: '2026-01-01' }, toInput: { value: '2026-01-02' }, viewKey: () => 'BTC',
-  range: { mode: 'range', results: new Map(), errors: new Map() }, render() {} };
+  range: { mode: 'range', results: new Map(), errors: new Map(), cancelled: new Set() }, render() {} };
 let loads = 0;
 const runRange = method('public/js/strategy-tester.js', 'runRange', '\n  /** The Alpaca', {
   store: { set() {} }, rangeTimeout: () => 10000, RangeCancelled: class extends Error {}, t: k => k,

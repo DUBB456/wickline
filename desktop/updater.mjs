@@ -8,6 +8,7 @@
 // where this works, asks for it here. The page's calls:
 //   update:supported → whether this copy can update itself
 //   update:download  → starts downloading; progress and the end come back as update:status events
+//   update:cancel    → the user turned update checks off: stops the download and the install at quit
 //   update:install   → restarts into the new version (it also installs when the app is closed)
 // Nothing here may stop the app from starting: the updater is loaded only when asked for.
 
@@ -25,9 +26,12 @@ export function canSelfUpdate(env = process.env, platform = process.platform, pa
   return false;
 }
 
-export function setupUpdater({ ipcMain, isAppUrl, getWindow }) {
+export function setupUpdater({ ipcMain, isAppUrl, getWindow, importUpdater = () => import('electron-updater') }) {
   let updater = null;
   let status = { state: 'idle' };
+  let cancelToken = null;
+  let CancellationToken = null;
+  let cancelled = false; // the user opted out: the aborted download's error is not news
   const send = (s) => {
     status = s;
     const win = getWindow();
@@ -36,7 +40,8 @@ export function setupUpdater({ ipcMain, isAppUrl, getWindow }) {
 
   const load = async () => {
     if (updater) return updater;
-    const mod = await import('electron-updater');
+    const mod = await importUpdater();
+    CancellationToken = mod.CancellationToken ?? mod.default?.CancellationToken;
     updater = mod.autoUpdater ?? mod.default?.autoUpdater;
     updater.autoDownload = false; // only when the page asks (its update check is on)
     updater.autoInstallOnAppQuit = true;
@@ -47,9 +52,9 @@ export function setupUpdater({ ipcMain, isAppUrl, getWindow }) {
     // WICKLINE_UPDATE_FEED=http://…/ : a local copy of a release's files, to test updating without a release.
     if (process.env.WICKLINE_UPDATE_FEED) updater.forceDevUpdateConfig = true;
     updater.setFeedURL({ provider: 'generic', url: process.env.WICKLINE_UPDATE_FEED || UPDATE_FEED });
-    updater.on('download-progress', (p) => send({ ...status, state: 'downloading', percent: Math.floor(p.percent || 0) }));
-    updater.on('update-downloaded', (info) => send({ state: 'ready', version: info.version }));
-    updater.on('error', (e) => send({ ...status, state: 'error', error: String(e?.message || e).split('\n')[0].slice(0, 200) }));
+    updater.on('download-progress', (p) => !cancelled && send({ ...status, state: 'downloading', percent: Math.floor(p.percent || 0) }));
+    updater.on('update-downloaded', (info) => !cancelled && send({ state: 'ready', version: info.version }));
+    updater.on('error', (e) => !cancelled && send({ ...status, state: 'error', error: String(e?.message || e).split('\n')[0].slice(0, 200) }));
     return updater;
   };
 
@@ -66,11 +71,26 @@ export function setupUpdater({ ipcMain, isAppUrl, getWindow }) {
       const version = r?.updateInfo?.version;
       if (!version || r.isUpdateAvailable === false) { send({ state: 'none' }); return status; }
       send({ state: 'downloading', version, percent: 0 });
-      u.downloadUpdate().catch((err) => send({ ...status, state: 'error', error: String(err?.message || err).split('\n')[0].slice(0, 200) }));
+      u.autoInstallOnAppQuit = true; // back on if the user opted out earlier and ticked the check again
+      cancelled = false;
+      cancelToken = CancellationToken ? new CancellationToken() : null;
+      u.downloadUpdate(cancelToken ?? undefined).catch((err) => !cancelled && send({ ...status, state: 'error', error: String(err?.message || err).split('\n')[0].slice(0, 200) }));
     } catch (err) {
       send({ state: 'error', error: String(err?.message || err).split('\n')[0].slice(0, 200) });
     }
     return status;
+  });
+
+  ipcMain.handle('update:cancel', (e) => {
+    if (!fromApp(e)) return false;
+    if (updater) {
+      updater.autoInstallOnAppQuit = false; // otherwise a finished download still installs when the app closes
+      cancelled = true;
+      cancelToken?.cancel();
+    }
+    cancelToken = null;
+    send({ state: 'idle' });
+    return true;
   });
 
   ipcMain.handle('update:install', (e) => {

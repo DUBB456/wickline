@@ -638,7 +638,7 @@ class YahooFeed {
       const r = await yahooOlder(`YAHOO:${this.ticker}`, this.tf.id, firstTime, { prepost: this.ext, from });
       this.pendingAsk = r.ask;
       this.alpacaHint = r.hint === 'alpaca'; // only Yahoo's short history: a free Alpaca key would give years more
-      if (!r.bars.length && !r.ask) this.canLoadMore = false;
+      if (!r.bars.length && !r.ask && (!r.error || r.errorCode === 'alpaca-auth')) this.canLoadMore = false; // a failed month: try again later
       return r.bars.filter((b) => b.time < firstTime);
     }
     if (!this.canLoadMore) return [];

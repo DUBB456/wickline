@@ -39,6 +39,7 @@ import { TradingPanel } from './trading.js';
 import { HeatmapPanel, groupName as sectorName } from './heatmap.js';
 import { OptionsPanel } from './options.js';
 import { $, esc, store, formatNumber, smartDecimals, fixed } from './util.js';
+import { drawingKeyAction } from './key-actions.js';
 import { t, lang, locale, applyI18n, LANGUAGES, savedLang, setLang } from './i18n.js';
 import {
   LAYOUTS, layoutOf, equalSizes, validSizes, sizesEntry, paneRects, dividers, moveDivider, resetSplit,
@@ -639,7 +640,7 @@ function openSettings() {
     : t('app.set.modeStatic');
   openProxySettings(isStatic);
   settingsModal.hidden = false;
-  if (isStatic) $('#set-td-key').focus();
+  (isStatic ? $('#set-td-key') : $('#set-lang')).focus();
 }
 
 // Network proxy: a setting of the desktop app itself (desktop/preload.cjs). A website goes through
@@ -710,7 +711,7 @@ $('#settings-btn').addEventListener('click', openSettings);
 $('#data-mode').addEventListener('click', openSettings);
 settingsModal.addEventListener('mousedown', (e) => { if (e.target === settingsModal) settingsModal.hidden = true; });
 settingsModal.querySelector('.close').addEventListener('click', () => { settingsModal.hidden = true; });
-settingsModal.addEventListener('keydown', (e) => e.stopPropagation());
+settingsModal.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); // Escape reaches the key handler, which closes it
 $('#set-test').addEventListener('click', async () => {
   const status = $('#set-status');
   const key = $('#set-td-key').value.trim();
@@ -1442,13 +1443,14 @@ $('#symbol-btn').addEventListener('click', () => search.open('open'));
 // ---------------------------------------------------------------------------
 
 const isTyping = (e) => e.target instanceof Element && !!e.target.closest('input, textarea, select, [contenteditable]');
-const anyModal = () => !$('#search-modal').hidden || !indModal.hidden || !alertModal.hidden || !appearModal.hidden;
+const anyModal = () => !$('#search-modal').hidden || !indModal.hidden || !alertModal.hidden || !appearModal.hidden || !settingsModal.hidden;
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (search.isOpen) { search.close(); return; }
     if (!indModal.hidden) { indModal.hidden = true; return; }
     if (!alertModal.hidden) { alertModal.hidden = true; return; }
     if (!appearModal.hidden) { appearModal.hidden = true; return; }
+    if (drawingKeyAction(e, { settingsOpen: !settingsModal.hidden }) === 'closeSettings') { settingsModal.hidden = true; return; }
     if (!layoutMenu.hidden || !toolMenu.hidden || !moreMenu.hidden) { layoutMenu.hidden = true; toolMenu.hidden = true; moreMenu.hidden = true; return; }
     if (tfBar.closeMenu()) return;
     if (settingsOpen()) { closeSettings(); return; }
@@ -1458,14 +1460,12 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (isTyping(e) || anyModal() || !activeView) return;
-  if ((e.key === 'Delete' || e.key === 'Backspace') && activeView.deleteSelectedDrawing()) { e.preventDefault(); return; }
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'd' && activeView.duplicateSelectedDrawing()) { e.preventDefault(); return; }
-  // Drawings: undo Ctrl+Z, redo Ctrl+Y or Ctrl+Shift+Z (Cmd on a Mac). In a text box they stay the box's own.
-  if ((e.ctrlKey || e.metaKey) && !e.altKey) {
-    const k = e.key.toLowerCase();
-    if (k === 'z' && !e.shiftKey && activeView.undoDrawing()) { e.preventDefault(); return; }
-    if (((k === 'z' && e.shiftKey) || (k === 'y' && !e.shiftKey)) && activeView.redoDrawing()) { e.preventDefault(); return; }
-  }
+  // Drawings: delete, duplicate Ctrl+D, undo Ctrl+Z, redo Ctrl+Y or Ctrl+Shift+Z (Cmd on a Mac); see js/key-actions.js.
+  const act = drawingKeyAction(e);
+  if (act === 'delete' && activeView.deleteSelectedDrawing()) { e.preventDefault(); return; }
+  if (act === 'duplicate' && activeView.duplicateSelectedDrawing()) { e.preventDefault(); return; }
+  if (act === 'undo' && activeView.undoDrawing()) { e.preventDefault(); return; }
+  if (act === 'redo' && activeView.redoDrawing()) { e.preventDefault(); return; }
   if (activeView.replay && !activeView.replayPick && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
     if (e.key === 'ArrowRight') { activeView.pauseReplay(); activeView.replayStep(); e.preventDefault(); return; }
     if (e.key === 'ArrowDown') { activeView.toggleReplayPlay(); e.preventDefault(); return; }
@@ -1569,4 +1569,8 @@ setTimeout(updateCheck, 5000);
 // Downloaded history: the downloads indicator in the status bar (js/history-ui.js).
 if (!POPOUT) initHistoryUI({ openSettings });
 setInterval(updateCheck, 12 * 3600 * 1000);
-$('#set-updates').addEventListener('change', (e) => { store.set('updateCheck', e.target.checked); updateCheck(); });
+$('#set-updates').addEventListener('change', (e) => {
+  store.set('updateCheck', e.target.checked);
+  if (!e.target.checked) { window.wicklineDesktop?.cancelUpdate?.()?.catch?.(() => {}); selfRel = null; } // opted out: stop a download and the install at quit
+  updateCheck();
+});

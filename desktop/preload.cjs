@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld('wicklineDesktop', {
   canSelfUpdate: () => ipcRenderer.invoke('update:supported'),
   downloadUpdate: () => ipcRenderer.invoke('update:download'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
+  cancelUpdate: () => ipcRenderer.invoke('update:cancel'),
   onUpdateStatus: (fn) => { ipcRenderer.on('update:status', (_e, s) => fn(s)); },
 });

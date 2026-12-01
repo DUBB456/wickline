@@ -1692,7 +1692,7 @@ export class ChartView {
     if (!a) return;
     if (!yes) { this.histDeclined = true; a.noThanks?.(); return; }
     try {
-      const { id } = await startDownload(a.symbol, a.tf, a.ask.from);
+      const { id } = await startDownload(a.symbol, a.tf, a.ask.from, a.ask.to ?? null);
       const state = await whenDownloaded(id);
       if (state === 'done' && this.state.symbol === a.symbol && this.tf.id === a.tf) a.resume?.();
     } catch (e) {
@@ -1717,17 +1717,18 @@ export class ChartView {
   }
 
   // --- rendering & live updates ---------------------------------------------------
-  renderAll(resetView) {
+  /** newBars: the bars changed under the same view (a replay cutting or restoring the future): scripts run again, the view stays. */
+  renderAll(resetView, newBars = false) {
     clearTimeout(this.flushTimer);
     this.flushTimer = null;
     this.dirtyFrom = Infinity;
     if (this.state.chartType === 'heikin') this.ha = heikinAshi(this.bars);
-    if (resetView) this.dataGen = (this.dataGen || 0) + 1; // other bars altogether (symbol, timeframe, a replay's window)
+    if (resetView || newBars) this.dataGen = (this.dataGen || 0) + 1; // other bars altogether (symbol, timeframe, a replay's window)
     this.main.setData(this.bars.map((_, i) => this.mainPoint(i)));
     for (const entry of this.live.values()) {
       // A script's lines hold the old bars until its worker answers. Cleared now, or their times stay on
       // the time scale next to the new ones, and the view jumps when they're replaced.
-      if (resetView && entry.script) for (const { api } of entry.series) api.setData([]);
+      if ((resetView || newBars) && entry.script) for (const { api } of entry.series) api.setData([]);
       this.computeAndSet(entry);
     }
     for (const e of this.compareEntries.values()) this.renderCompare(e);
@@ -1901,7 +1902,7 @@ export class ChartView {
     this.shiftMeasure.cancel();
     if (!this.bars.length || !this.feed) return false;
     this.pauseReplay();
-    if (this.replay) { this.bars = this.replay.all.slice(); this.renderAll(false); }
+    if (this.replay) { this.bars = this.replay.all.slice(); this.renderAll(false, true); }
     this.replayPick = true;
     this.q('.rp-banner').hidden = false;
     this.q('.rp-pick').hidden = false;
@@ -1919,7 +1920,7 @@ export class ChartView {
     this.q('.rp-pick').hidden = true;
     if (this.replay) {
       this.bars = this.replay.all.slice(0, this.replay.idx + 1);
-      this.renderAll(false);
+      this.renderAll(false, true);
       this.q('.replay-bar').hidden = false;
     }
     this.hooks.onReplay?.(this, 'cancel');
@@ -2038,7 +2039,7 @@ export class ChartView {
     this.bars = all.slice(0, i + 1);
     const range = this.chart.timeScale().getVisibleLogicalRange();
     const width = range ? Math.max(30, range.to - range.from) : 150;
-    this.renderAll(false);
+    this.renderAll(false, true);
     this.chart.timeScale().setVisibleLogicalRange({ from: i - width * 0.8, to: i + width * 0.2 });
     this.replay.clock = this.replayClock();
     this.q('.replay-bar').hidden = false;

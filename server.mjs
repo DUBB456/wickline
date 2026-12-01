@@ -389,17 +389,21 @@ async function yahooOlder({ symbol, tf, prepost, before, count, from, force, for
   const opts = { before: toUtc(before), from: from != null ? toUtc(from) : null, force };
   // forward: bars from `from` on (a replay far back plays through these), else the ones before `before`.
   const get = (key, n) => (forward ? history.window(key, { from: opts.from, count: n, force }) : history.older(key, { ...opts, count: n }));
-  let bars, r;
-  const alp = alpacaKeyFor(symbol, info);
+  let bars, r, alpError = null;
+  let alp = alpacaKeyFor(symbol, info);
   if (alp) {
     // Minutes of the session the chart shows, grouped from its open (9:30, or 4:00 with extended hours).
     r = await get(alp, Math.ceil(count * (t.sec / 60) * (prepost ? 1.3 : 2.6)));
+    if (r.errorCode === 'alpaca-auth') { alpError = r; alp = null; } // the key is refused: what Yahoo kept still shows
+  }
+  if (alp) {
     const mins = r.bars.filter((b) => inUsSession(b.time, prepost)).map(toChart);
     const open = (prepost ? 4 : 9.5) * 3600;
     bars = t.sec > 60 ? aggregateSessions(mins, t.sec, { anchor: (x) => sessionStart(x, open), trimFirst: true, utcAt }) : mins;
   } else {
     const key = { provider: 'yahoo', symbol, interval: cfg.interval + (prepost ? '+ext' : '') };
     r = await get(key, count * (cfg.aggregate ? cfg.aggregate / cfg.spacing : 1));
+    if (alpError) r = { ...r, error: alpError.error, errorCode: alpError.errorCode };
     const base = r.bars.map(toChart);
     bars = cfg.aggregate ? aggregateSessions(base, cfg.aggregate, { anchor: info.sessionOpen != null ? (x) => sessionStart(x, info.sessionOpen) : null, trimFirst: true, utcAt }) : base;
   }
@@ -409,11 +413,11 @@ async function yahooOlder({ symbol, tf, prepost, before, count, from, force, for
   if (forward) {
     bars = bars.filter((b) => b.time >= from).slice(0, count);
     if (r.more && t.sec > 60 && bars.length > 1) bars.pop(); // the last group may be cut: it comes whole with the next window
-    return { bars, more: r.more, ask: r.ask, source: alp ? 'alpaca' : 'yahoo', hint };
+    return { bars, more: r.more, ask: r.ask, source: alp ? 'alpaca' : 'yahoo', hint, ...(r.error && { error: r.error, errorCode: r.errorCode }) };
   }
   bars = bars.filter((b) => b.time < before);
   if (from == null && bars.length > count) bars = bars.slice(bars.length - count);
-  return { bars, done: r.done, ask: r.ask, source: alp ? 'alpaca' : 'yahoo', hint };
+  return { bars, done: r.done, ask: r.ask, source: alp ? 'alpaca' : 'yahoo', hint, ...(r.error && { error: r.error, errorCode: r.errorCode }) };
 }
 
 /** A crypto chart's series: Binance or Binance Futures, at the chart's base interval if it's under an hour (else null). */
@@ -527,7 +531,7 @@ async function handleHistory(url, req, res) {
       const key = cryptoKey(p.get('symbol'), p.get('tf'));
       if (!key) return sendPrivate(res, 400, { error: 'No downloaded history for this chart' });
       const r = forward ? await history.window(key, { from, count }) : await history.older(key, { before, count, from });
-      return sendPrivate(res, 200, { bars: r.bars.map((b) => [b.time, b.open, b.high, b.low, b.close, b.volume]), done: r.done ?? false, more: r.more ?? false, ask: r.ask });
+      return sendPrivate(res, 200, { bars: r.bars.map((b) => [b.time, b.open, b.high, b.low, b.close, b.volume]), done: r.done ?? false, more: r.more ?? false, ask: r.ask, ...(r.error && { error: r.error, errorCode: r.errorCode }) });
     }
     if (route === 'older') { // Yahoo charts: ready to show
       const [src, ticker] = String(p.get('symbol') || '').split(':');

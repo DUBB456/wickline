@@ -96,7 +96,7 @@ export class StrategyTester {
     const day = (v, fallback) => (typeof v === 'string' && DATE_RE.test(v) ? v : fallback);
     // results / errors: each strategy's last range test (by its id), so switching between them shows
     // theirs straight away. used: Run was pressed, so a strategy or chart without a test gets one by itself.
-    this.range = { mode: store.get('testerRange', 'chart') === 'range' ? 'range' : 'chart', run: null, results: new Map(), errors: new Map(), used: false, cache: null };
+    this.range = { mode: store.get('testerRange', 'chart') === 'range' ? 'range' : 'chart', run: null, results: new Map(), errors: new Map(), cancelled: new Set(), used: false, cache: null };
     const box = document.createElement('span');
     box.className = 'st-range';
     box.innerHTML = `<select class="select st-range-mode" aria-label="${esc(t('st.range.label'))}" title="${esc(t('st.range.label'))}">
@@ -169,6 +169,7 @@ export class StrategyTester {
     this.range.used = true;
     if (pressed) { this.range.results.clear(); this.range.errors.clear(); }
     this.range.errors.delete(entry.inst.id);
+    this.range.cancelled.delete(`${entry.inst.id}|${viewKey}`);
     this.tableSig = null;
     this.render();
     const progress = (s) => {
@@ -205,6 +206,7 @@ export class StrategyTester {
     this.range.cache = null;
     this.range.results.clear();
     this.range.errors.clear();
+    this.range.cancelled.clear();
     this.render();
   }
 
@@ -212,6 +214,7 @@ export class StrategyTester {
     const run = this.range.run;
     if (!run) return;
     run.handle.cancel?.(); // a test already running finishes in its worker; its result is dropped
+    this.range.cancelled.add(`${run.entryId}|${run.viewKey}`); // not rerun by itself; Run does
     this.range.run = null;
     this.render();
   }
@@ -314,7 +317,7 @@ export class StrategyTester {
       const ours = this.rangeOf(this.range.results, entry);
       // Once Run has been used: a strategy picked (or just added), or the chart on another symbol or
       // timeframe, without a test there yet gets one, for the same dates (downloading what it needs first).
-      if (this.range.used && !running && !ours && !this.rangeOf(this.range.errors, entry)) { this.runRange(); return; }
+      if (this.range.used && !running && !ours && !this.rangeOf(this.range.errors, entry) && !this.range.cancelled.has(`${entry.inst.id}|${this.viewKey()}`)) { this.runRange(); return; }
       this.syncChart(entry, ours);
       if (running) { this.shown = null; this.renderProgress(run); return; }
       if (!ours) {
