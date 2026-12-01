@@ -1535,6 +1535,7 @@ export default {
   'ed.new.strategies': 'Estratégias',
   'ed.new.strategiesNote': 'operam e mostram resultados no Testador de estratégias',
   'ed.confirmDiscard': 'Descartar as alterações não salvas deste script?',
+  'ed.discard': 'Descartar',
   'ed.myScripts': 'Meus scripts…',
   'ed.noScripts': 'Nenhum script salvo ainda',
   'ed.newFrom': 'Novo script a partir de “{name}”. Salve-o para mantê-lo, ou pressione Ctrl+Enter para adicioná-lo ao gráfico.',

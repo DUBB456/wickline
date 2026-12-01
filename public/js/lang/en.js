@@ -1537,6 +1537,7 @@ export default {
   'ed.new.strategies': 'Strategies',
   'ed.new.strategiesNote': 'trade and show results in the Strategy tester',
   'ed.confirmDiscard': 'Discard unsaved changes to this script?',
+  'ed.discard': 'Discard',
   'ed.myScripts': 'My scripts…',
   'ed.noScripts': 'No saved scripts yet',
   'ed.newFrom': 'New script from “{name}”. Save it to keep it, or press Ctrl+Enter to add it to the chart.',

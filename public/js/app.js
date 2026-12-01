@@ -1012,7 +1012,9 @@ $('#toolbar').addEventListener('click', (e) => {
   if (b.id === 'magnet-btn') cycleMagnet();
   if (b.id === 'clear-drawings') {
     if (!activeView.drawings.items.length) { toast(t('app.tool.none')); return; }
-    if (confirm(t('app.tool.confirmClear', { ticker: activeView.ticker }))) activeView.clearDrawings();
+    const view = activeView;
+    askConfirm(t('app.tool.confirmClear', { ticker: view.ticker }), { ok: t('common.remove') })
+      .then((yes) => { if (yes && !view.destroyed) view.clearDrawings(); });
   }
 });
 toolMenu.addEventListener('click', (e) => {
@@ -1164,7 +1166,7 @@ async function onCommunityClick(e) {
       if (copy) { indModal.hidden = true; editor.edit(copy.id); return true; }
       const text = await fetchCommunityCode(s);
       indModal.hidden = true;
-      if (editor.confirmDiscard()) editor.loadTemplate({ name: t('app.ind.nameBy', { name: s.name, author: authorLabel(s) }), code: text });
+      if (await editor.confirmDiscard()) editor.loadTemplate({ name: t('app.ind.nameBy', { name: s.name, author: authorLabel(s) }), code: text });
       editor.open();
     } catch (err) { toast(err.message); }
     return true;
@@ -1174,7 +1176,7 @@ async function onCommunityClick(e) {
   if (!upd && !row) return false;
   const s = communityEntry(upd ? upd.dataset.cmUpdate : row.dataset.comm);
   if (!s) return true;
-  if (upd && !confirm(t('app.ind.confirmUpdate', { name: s.name }))) return true;
+  if (upd && !await askConfirm(t('app.ind.confirmUpdate', { name: s.name }), { ok: t('comm.update') })) return true;
   try {
     const id = await installCommunity(s, { update: !!upd });
     if (upd) { toast(t('app.ind.updated', { name: s.name })); renderIndicatorList(); return true; }
@@ -1193,7 +1195,7 @@ $('#ind-list').addEventListener('click', async (e) => {
   if (edit) { indModal.hidden = true; editor.edit(edit.dataset.edit); return; }
   if (e.target.closest('[data-new]')) {
     indModal.hidden = true;
-    if (editor.confirmDiscard()) editor.loadTemplate(TEMPLATES[0]);
+    if (await editor.confirmDiscard()) editor.loadTemplate(TEMPLATES[0]);
     editor.open();
     return;
   }

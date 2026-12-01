@@ -1535,6 +1535,7 @@ export default {
   'ed.new.strategies': '策略',
   'ed.new.strategiesNote': '执行交易，结果显示在策略测试器中',
   'ed.confirmDiscard': '放弃对此脚本未保存的更改？',
+  'ed.discard': '放弃',
   'ed.myScripts': '我的脚本…',
   'ed.noScripts': '还没有保存的脚本',
   'ed.newFrom': '已根据“{name}”新建脚本。保存即可保留，或按 Ctrl+Enter 添加到图表。',

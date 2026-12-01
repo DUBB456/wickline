@@ -1535,6 +1535,7 @@ export default {
   'ed.new.strategies': 'Stratégies',
   'ed.new.strategiesNote': 'tradent et affichent les résultats dans le Testeur de stratégies',
   'ed.confirmDiscard': 'Abandonner les modifications non enregistrées de ce script ?',
+  'ed.discard': 'Abandonner',
   'ed.myScripts': 'Mes scripts…',
   'ed.noScripts': 'Aucun script enregistré',
   'ed.newFrom': 'Nouveau script d’après « {name} ». Enregistrez-le pour le conserver, ou appuyez sur Ctrl+Enter pour l’ajouter au graphique.',

@@ -1535,6 +1535,7 @@ export default {
   'ed.new.strategies': '策略',
   'ed.new.strategiesNote': '執行交易，並在策略測試器中顯示結果',
   'ed.confirmDiscard': '要捨棄此腳本未儲存的變更嗎？',
+  'ed.discard': '捨棄',
   'ed.myScripts': '我的腳本…',
   'ed.noScripts': '還沒有已儲存的腳本',
   'ed.newFrom': '已依「{name}」建立新腳本。儲存即可保留，或按 Ctrl+Enter 加到圖表。',

@@ -1535,6 +1535,7 @@ export default {
   'ed.new.strategies': 'ストラテジー',
   'ed.new.strategiesNote': '売買し、結果をストラテジーテスターに表示',
   'ed.confirmDiscard': 'このスクリプトの未保存の変更を破棄しますか？',
+  'ed.discard': '破棄',
   'ed.myScripts': 'マイスクリプト…',
   'ed.noScripts': '保存したスクリプトはまだありません',
   'ed.newFrom': '「{name}」から新しいスクリプトを作成しました。保存して残すか、Ctrl+Enterでチャートに追加します。',

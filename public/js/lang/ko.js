@@ -1535,6 +1535,7 @@ export default {
   'ed.new.strategies': '전략',
   'ed.new.strategiesNote': '매매하고 전략 테스터에 결과 표시',
   'ed.confirmDiscard': '이 스크립트의 저장하지 않은 변경 사항을 버릴까요?',
+  'ed.discard': '버리기',
   'ed.myScripts': '내 스크립트…',
   'ed.noScripts': '저장된 스크립트가 아직 없습니다',
   'ed.newFrom': '“{name}”에서 새 스크립트를 만들었습니다. 저장해 두거나 Ctrl+Enter를 눌러 차트에 추가하세요.',

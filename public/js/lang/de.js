@@ -1535,6 +1535,7 @@ export default {
   'ed.new.strategies': 'Strategien',
   'ed.new.strategiesNote': 'handeln und zeigen Ergebnisse im Strategie-Tester',
   'ed.confirmDiscard': 'Nicht gespeicherte Änderungen an diesem Skript verwerfen?',
+  'ed.discard': 'Verwerfen',
   'ed.myScripts': 'Meine Skripte…',
   'ed.noScripts': 'Noch keine gespeicherten Skripte',
   'ed.newFrom': 'Neues Skript aus „{name}“. Speichere es, um es zu behalten, oder drücke Ctrl+Enter, um es zum Chart hinzuzufügen.',
