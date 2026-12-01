@@ -1291,3 +1291,32 @@ select.field, .pe-field select, .pop-field select, .st-props select {
 .set-alpaca-row .spacer { flex: 1; }
 #set-alpaca-status.ok { color: var(--up); }
 #set-alpaca-status.err { color: var(--down); }
+
+/* Saved layouts and templates (#43, saved-list.js): in the Layout menu, the Indicators dialog's
+   Templates tab and the drawing toolbar's template popover. */
+.tpl-box { padding: 2px 4px 4px; max-width: 300px; }
+.tpl-ind { max-width: 520px; padding: 4px 8px; }
+.tpl-list { display: flex; flex-direction: column; gap: 1px; max-height: 260px; overflow-y: auto; }
+.tpl-row { display: flex; align-items: center; gap: 2px; border-radius: var(--radius); }
+.tpl-row:hover { background: var(--panel-2); }
+.tpl-apply {
+  flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px;
+  padding: 7px 8px; text-align: left; color: var(--text-strong); border-radius: var(--radius);
+}
+.tpl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none; max-width: 100%; }
+.tpl-apply small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; }
+.tpl-swatch { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); align-self: center; }
+.tpl-del { flex: none; width: 26px; height: 26px; display: grid; place-items: center; color: var(--muted); border-radius: var(--radius); opacity: 0; }
+.tpl-row:hover .tpl-del, .tpl-del:focus-visible { opacity: 1; }
+.tpl-del:hover { color: var(--down, #EC5246); background: var(--panel); }
+.tpl-empty { padding: 6px 8px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.tpl-save { display: flex; gap: 6px; margin-top: 6px; }
+.tpl-save input {
+  flex: 1; min-width: 0; height: 30px; padding: 0 8px; font: inherit;
+  background: var(--bg); color: var(--text-strong); border: 1px solid var(--panel-2); border-radius: var(--radius);
+}
+.tpl-save input:focus { outline: none; border-color: var(--accent); }
+.tpl-save .btn-primary { height: 30px; padding: 0 12px; flex: none; }
+.tpl-defaults { display: flex; flex-wrap: wrap; gap: 6px; }
+.tpl-defaults .btn-ghost { height: 28px; padding: 0 10px; font-weight: 500; }
+.tpl-pop .pop-note { font-size: 12px; line-height: 1.4; }

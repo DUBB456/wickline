@@ -123,11 +123,12 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const POINT_KEYS = ['p1', 'p2', 'p3'];
 
 export class DrawingLayer {
-  constructor({ formatPrice, onToolChange, onSelect, onHistoryChange, theme }) {
+  constructor({ formatPrice, onToolChange, onSelect, onHistoryChange, theme, styleFor }) {
     this.formatPrice = formatPrice;
     this.onToolChange = onToolChange;
     this.onSelect = onSelect;
     this.onHistoryChange = onHistoryChange;
+    this.styleFor = styleFor; // tool -> the look its new drawings start with (a saved default, templates.js), or null
     this.theme = theme || { bg: '#0F1012', text: '#D9D5CD' };
     this.items = [];
     this.pending = null;
@@ -226,6 +227,11 @@ export class DrawingLayer {
     this.selectedId = id;
     this._request?.();
     this.onSelect?.(this.selected);
+  }
+
+  /** The saved default look of the current tool (#43), as fields to put on a new drawing. */
+  _startStyle() {
+    try { return { ...(this.styleFor?.(this.tool) || {}) }; } catch { return {}; }
   }
 
   updateSelected(patch) {
@@ -591,9 +597,9 @@ export class DrawingLayer {
     const p = { time: pt.time, price: pt.price };
     const spec = TOOLS[this.tool];
     if (spec.points === 1) {
-      const item = { id: crypto.randomUUID(), type: this.tool, p1: p, p2: { ...p }, color: spec.color };
+      const item = { id: crypto.randomUUID(), type: this.tool, p1: p, p2: { ...p }, color: spec.color, ...this._startStyle() };
       if (this.tool === 'text') item.text = t('draw.tool.text');
-      if (spec.symbol) { item.text = ''; item.size = this.symbolSize; this.focusText = true; }
+      if (spec.symbol) { item.text = ''; item.size ??= this.symbolSize; this.focusText = true; }
       this.items.push(item);
       this._changed(true);
       this._finishTool();
@@ -601,7 +607,7 @@ export class DrawingLayer {
       return true;
     }
     if (!this.pending) {
-      this.pending = { id: crypto.randomUUID(), type: this.tool, p1: p, p2: { ...p }, color: spec.color, step: 1 };
+      this.pending = { id: crypto.randomUUID(), type: this.tool, p1: p, p2: { ...p }, color: spec.color, ...this._startStyle(), step: 1 };
       if (this.tool === 'channel') this.pending.p3 = { ...p };
       this.onHistoryChange?.();
       this._request?.();

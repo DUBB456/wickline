@@ -7,8 +7,10 @@ import { tfById, tfIdOf } from './timeframes.js';
 import { TimeframeBar, IntervalBox } from './timeframe-ui.js';
 import { INDICATORS, CATEGORIES, categoryLabel } from './indicators.js';
 import {
-  ChartView, normalizeChartState, cloneChartState, closeSettings, settingsOpen, CHART_TYPES,
+  ChartView, normalizeChartState, cloneChartState, closeSettings, settingsOpen, CHART_TYPES, templates,
 } from './chart-view.js';
+import { indicatorTemplateOf, indicatorsFromTemplate, layoutSnapshot } from './templates.js';
+import { savedListHtml, bindSavedList } from './saved-list.js';
 import {
   PRESETS, FIELDS, palette, presetId, isCustomized, currentMode, applyAppearance, onAppearanceChange,
   setPreset, setColor, resetColors,
@@ -846,8 +848,54 @@ function renderLayoutMenu() {
     + `<div class="menu-sep"></div><div class="menu-title">${esc(t('app.layout.sync'))}</div>
     ${check('symbol', t('common.symbol'), t('app.layout.syncSymbolTip'))}
     ${check('interval', t('app.hdr.timeframe'), t('app.layout.syncIntervalTip'))}
-    ${check('crosshair', t('app.layout.crosshair'), t('app.layout.syncCrosshairTip'))}`;
+    ${check('crosshair', t('app.layout.crosshair'), t('app.layout.syncCrosshairTip'))}`
+    + (POPOUT ? '' : `<div class="menu-sep"></div><div class="menu-title">${esc(t('tpl.layouts'))}</div>
+    <div class="tpl-box">${savedListHtml({
+      items: templates.list('layout').map((e) => ({ id: e.id, name: e.name, note: layoutOf(e.data.layout).title })),
+      placeholder: t('tpl.layoutName'),
+      empty: t('tpl.layoutsEmpty'),
+    })}</div>`);
 }
+
+// --- Saved layouts (#43): the whole chart area under a name ------------------------------
+/** Replaces every chart with the saved ones: grid, symbols, timeframes, indicators, sync and pane sizes. */
+function loadSavedLayout(entry) {
+  const d = entry.data;
+  const layout = layoutOf(d.layout);
+  const charts = (Array.isArray(d.charts) ? d.charts : []).slice(0, 8)
+    .filter((s) => s && typeof s === 'object').map((s) => cloneChartState(normalizeChartState(s)));
+  if (!charts.length) return;
+  setMaximized(null);
+  for (const v of views.splice(0)) v.destroy();
+  activeView = null;
+  crosshairOwner = null;
+  ws.charts = charts;
+  ws.active = Math.max(0, Math.min(Number.isInteger(d.active) ? d.active : 0, layout.n - 1));
+  ws.sync = { ...DEFAULT_SYNC, ...(d.sync && typeof d.sync === 'object' ? d.sync : {}) };
+  if (d.sizes && typeof d.sizes === 'object') { savedSizes[layout.id] = d.sizes; store.set('layoutSizes', savedSizes); }
+  applyLayout(layout.id);
+  toast(t('tpl.layoutLoaded', { name: entry.name }));
+}
+
+bindSavedList(layoutMenu, {
+  onApply: (id) => {
+    const e = templates.get('layout', id);
+    layoutMenu.hidden = true;
+    if (e) loadSavedLayout(e);
+  },
+  onDelete: (id) => {
+    const e = templates.get('layout', id);
+    if (e && confirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('layout', id); renderLayoutMenu(); }
+  },
+  onSave: (name) => {
+    const old = templates.find('layout', name);
+    if (old && !confirm(t('tpl.confirmReplace', { name: old.name }))) return;
+    const snap = layoutSnapshot({ ...ws, charts: views.map((v) => v.state) }, sizesEntry(layoutOf(ws.layout), paneSizes));
+    const saved = templates.save('layout', name, snap);
+    renderLayoutMenu();
+    if (saved) toast(t('tpl.layoutSaved', { name: saved.name }));
+  },
+});
 
 function openMenu(menu, anchor, { above = false, side = false } = {}) {
   menu.hidden = false;
@@ -982,20 +1030,24 @@ toolMenu.addEventListener('click', (e) => {
 const indModal = $('#ind-modal');
 let indCat = 'All'; // a category id (English), also 'All', 'My scripts' and 'Community'
 const catLabel = (c) => (c === 'All' ? t('common.all') : c === 'My scripts' ? t('app.ind.mine')
-  : c === 'Community' ? t('app.ind.community') : categoryLabel(c));
+  : c === 'Community' ? t('app.ind.community') : c === 'Templates' ? t('tpl.indicators') : categoryLabel(c));
 
 function renderIndicatorList() {
   const f = $('#ind-search').value.trim().toLowerCase();
-  const cats = ['All', ...CATEGORIES, 'My scripts', 'Community'];
+  const cats = ['All', ...CATEGORIES, 'My scripts', 'Community', 'Templates'];
   $('#ind-cats').innerHTML = cats.map((c) => {
     const count = c === 'All' ? Object.keys(INDICATORS).length : c === 'My scripts' ? scriptStore.list().length
-      : c === 'Community' ? (communityCount() ?? '')
+      : c === 'Community' ? (communityCount() ?? '') : c === 'Templates' ? templates.list('indicators').length
         : Object.values(INDICATORS).filter((d) => d.category === c).length;
     return `<button data-cat="${esc(c)}" class="${c === indCat ? 'on' : ''}">${esc(catLabel(c))}<small>${count}</small></button>`;
   }).join('');
 
   if (indCat === 'Community') {
     $('#ind-list').innerHTML = communityHtml(f);
+    return;
+  }
+  if (indCat === 'Templates') {
+    $('#ind-list').innerHTML = indicatorTemplatesHtml(f);
     return;
   }
   const match = (name, extra = '') => !f || name.toLowerCase().includes(f) || extra.toLowerCase().includes(f);
@@ -1024,6 +1076,48 @@ function renderIndicatorList() {
 }
 
 const rerenderIndicators = () => { if (!indModal.hidden) renderIndicatorList(); };
+
+// --- Indicator templates (#43): a chart's indicators and strategies under a name -----------
+/** Short names of a template's indicators, e.g. "Vol, EMA, RSI". */
+function templateIndicatorNames(data) {
+  const names = (Array.isArray(data?.indicators) ? data.indicators : []).map((i) => (i?.type === 'script'
+    ? scriptStore.get(i.scriptId)?.name || t('app.ind.script')
+    : INDICATORS[i?.type]?.short || INDICATORS[i?.type]?.name || '')).filter(Boolean);
+  const text = names.join(', ');
+  return text.length > 120 ? `${text.slice(0, 119)}…` : text;
+}
+
+function indicatorTemplatesHtml(filter) {
+  const items = templates.list('indicators').filter((e) => !filter || e.name.toLowerCase().includes(filter))
+    .map((e) => ({ id: e.id, name: e.name, note: templateIndicatorNames(e.data) }));
+  return `<div class="tpl-box tpl-ind"><p class="pop-note">${esc(t('tpl.indHint'))}</p>${savedListHtml({
+    items, placeholder: t('tpl.indName'), empty: t(filter ? 'app.ind.noMatches' : 'tpl.indEmpty'),
+  })}</div>`;
+}
+
+bindSavedList($('#ind-list'), {
+  onApply: (id) => {
+    const e = templates.get('indicators', id);
+    if (!e || !activeView) return;
+    const { indicators, activeStrategy } = indicatorsFromTemplate(e.data);
+    activeView.setIndicators(indicators, activeStrategy);
+    indModal.hidden = true;
+    toast(t('tpl.indApplied', { name: e.name }));
+  },
+  onDelete: (id) => {
+    const e = templates.get('indicators', id);
+    if (e && confirm(t('tpl.confirmDelete', { name: e.name }))) { templates.remove('indicators', id); renderIndicatorList(); }
+  },
+  onSave: (name) => {
+    if (!activeView) return;
+    if (!activeView.state.indicators.length) { toast(t('tpl.indNone')); return; }
+    const old = templates.find('indicators', name);
+    if (old && !confirm(t('tpl.confirmReplace', { name: old.name }))) return;
+    const saved = templates.save('indicators', name, indicatorTemplateOf(activeView.state));
+    renderIndicatorList();
+    if (saved) toast(t('tpl.indSaved', { name: saved.name }));
+  },
+});
 
 function openIndicators() {
   indModal.hidden = false;
