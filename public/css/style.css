@@ -261,6 +261,27 @@ body[data-resizing] .cell { pointer-events: none; }
 }
 .chart-host.shift-measuring, .chart-host.shift-measuring * { cursor: crosshair !important; }
 
+/* Price-axis quick actions: only the plus intercepts input, not the native scale label. */
+.price-axis-actions {
+  position: absolute; z-index: 5; display: flex; align-items: center; height: 24px;
+  pointer-events: none; color: #FFF; background: #181A1E; border-radius: 3px;
+  font-size: 12px; font-variant-numeric: tabular-nums; user-select: none;
+}
+.price-axis-add { width: 28px; height: 24px; display: grid; place-items: center; padding: 0; pointer-events: auto; }
+.price-axis-add:hover, .price-axis-add[aria-expanded="true"] { background: #3A3D43; }
+.price-axis-add:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.price-axis-actions svg, .price-axis-menu svg { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.price-axis-value { padding: 0 5px; text-align: right; overflow: hidden; white-space: nowrap; }
+.price-axis-guide { position: absolute; z-index: 3; height: 0; border-top: 1px dashed var(--muted); opacity: .65; pointer-events: none; }
+.price-axis-menu { min-width: 0; width: max-content; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; }
+.price-axis-menu > button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px;
+  text-align: left; border-radius: 5px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.price-axis-menu > button:hover, .price-axis-menu > button:focus-visible { background: var(--panel-2); outline: none; }
+.price-axis-menu > button + button { border-top: 1px solid var(--border); }
+.price-axis-menu span { min-width: 0; }
+
 /* "Go to the latest candle" (chart-view.js updateToLatest), in the corner of the price pane. */
 .to-latest {
   position: absolute; z-index: 5; width: 30px; height: 30px; display: grid; place-items: center;
@@ -732,6 +753,11 @@ body.popout .hide-popout { display: none; }
 }
 .field:focus, .field-btn:focus { outline: none; border-color: var(--accent); }
 .field-btn { font-weight: 700; cursor: pointer; }
+.alert-line-fields { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; padding: 4px 0; border: 0; }
+.alert-line-fields legend { padding: 0 0 6px; color: var(--text-strong); font-weight: 600; }
+.alert-line-fields input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.alert-line-fields input[type="color"] { width: 48px; height: 30px; padding: 2px; cursor: pointer; }
+.alert-line-fields :disabled { opacity: .45; cursor: default; }
 .form-note { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 .form-note code { font: 11.5px var(--mono); color: var(--accent-text); }
 .settings-card { width: min(520px, 100%); }
