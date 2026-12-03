@@ -17,7 +17,8 @@ import { STROKE_STYLES, STROKE_TOOLS, STROKE_WIDTH, clampWidth, strokeOf } from 
 import { BandFill, Countdown, TradeLines } from './primitives.js';
 import { engine, scriptStore } from './scripts.js';
 import { canRunCommunity } from './community.js';
-import { LIMITS, coerceParam, coerceParams, safeColor } from './script-sanitize.js';
+import { LIMITS, coerceParams, normalizeColorInput, safeColor, validInputKey } from './script-sanitize.js';
+import { positionSettingsPanel, readSettingsInput, renderSettingsInputs, settingsKeydown, settingsLayout } from './script-settings.js';
 import { esc, formatNumber, formatVolume, uid, withAlpha, fixed, decimalComma, store } from './util.js';
 import { t, lang, locale } from './i18n.js';
 import { createTemplates, drawingStyleOf, stylePatch } from './templates.js';
@@ -170,8 +171,8 @@ function normalizeIndicator(i) {
   if (i.type === 'script') {
     // The script declares its settings when it runs (applyScriptResult coerces them then); keep plain values.
     const params = {};
-    for (const [k, v] of Object.entries(i.params && typeof i.params === 'object' ? i.params : {})) {
-      if (/^in\d{1,3}$/.test(k) && (typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string')) {
+    for (const [k, v] of Object.entries(i.params && typeof i.params === 'object' ? i.params : {}).slice(0, LIMITS.inputs)) {
+      if (validInputKey(k) && (typeof v === 'number' && Number.isFinite(v) || typeof v === 'boolean' || typeof v === 'string')) {
         params[k] = typeof v === 'string' ? v.slice(0, LIMITS.text) : v;
       }
     }
@@ -260,7 +261,7 @@ function plotColor(inst, plot) {
 }
 
 /** Turns a script run result into an indicator definition the chart understands. */
-function scriptDef(res) {
+export function scriptDef(res) {
   return {
     name: res.meta.name,
     short: res.meta.short || res.meta.name,
@@ -268,14 +269,16 @@ function scriptDef(res) {
     precision: res.meta.precision ?? undefined,
     script: true,
     strategy: !!res.meta.strategy,
+    inputsInLegend: res.meta.inputsInLegend !== false,
     params: res.inputs.map((i) => ({
       key: i.key, label: i.title, def: i.def,
       type: i.type === 'number' ? undefined : i.type,
       options: i.options,
+      group: i.group, inline: i.inline, hideLabel: i.hideLabel, tooltip: i.tooltip,
       min: i.min ?? -1e12, max: i.max ?? 1e12,
       step: i.step ?? (Number.isInteger(i.def) ? 1 : 0.01),
     })),
-    plots: res.plots.map((p) => ({ key: p.key, title: p.title, color: p.color, colorsArr: p.colors, type: p.type, width: p.width })),
+    plots: res.plots.map((p) => ({ key: p.key, title: p.title, color: p.color, colorsArr: p.colors, type: p.type, width: p.width, editable: p.editable !== false })),
     levels: res.hlines.map((h) => h.price),
     levelColors: res.hlines.map((h) => h.color),
     fills: res.fills.map((f) => ({ ...f, consts: res.consts })),
@@ -286,28 +289,34 @@ function scriptDef(res) {
 // Indicator settings popover (one shared element for all charts)
 // ---------------------------------------------------------------------------
 
-const settings = { el: null, view: null, id: null };
+const settings = { el: null, view: null, id: null, anchor: null };
 
 function initSettings() {
   if (settings.el) return;
   settings.el = document.getElementById('ind-settings');
   const onEdit = (e) => settings.view?.onSettingsInput(settings.id, e.target);
   settings.el.addEventListener('input', onEdit);
-  settings.el.addEventListener('change', (e) => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') onEdit(e); });
+  settings.el.addEventListener('change', onEdit);
+  settings.el.addEventListener('keydown', (e) => settingsKeydown(e, settings.el, () => closeSettings(true)));
   settings.el.addEventListener('click', (e) => {
     const act = e.target.closest('[data-act]')?.dataset.act;
-    if (act === 'close') closeSettings();
+    if (act === 'close') closeSettings(true);
     if (act === 'defaults') settings.view?.resetIndicator(settings.id);
   });
   document.addEventListener('mousedown', (e) => {
     if (!settings.el.hidden && !settings.el.contains(e.target) && !e.target.closest('[data-act="settings"]')) closeSettings();
   });
+  window.addEventListener('resize', () => {
+    if (!settings.el.hidden && settings.anchor) positionSettingsPanel(settings.el, settings.anchor, { width: window.innerWidth, height: window.innerHeight });
+  });
 }
 
-export function closeSettings() {
+export function closeSettings(restoreFocus = false) {
   if (settings.el) settings.el.hidden = true;
+  if (restoreFocus && settings.anchor?.isConnected) settings.anchor.focus();
   settings.view = null;
   settings.id = null;
+  settings.anchor = null;
 }
 
 export const settingsOpen = () => !!settings.el && !settings.el.hidden;
@@ -2436,6 +2445,7 @@ export class ChartView {
   }
 
   entryLabel(entry) {
+    if (entry.def?.inputsInLegend === false) return entry.def.short || entry.def.name;
     if (entry.def) return indicatorLabel(entry.def, entry.inst);
     return entry.name || scriptStore.get(entry.inst.scriptId)?.name || t('chart.script');
   }
@@ -2568,29 +2578,22 @@ export class ChartView {
 
   // --- indicator settings ----------------------------------------------------------
   openSettings(id, anchor) {
+    initSettings();
     const entry = this.live.get(id);
     if (!entry?.def) return;
     const { inst, def } = entry;
     const el = settings.el;
-    const colorPlots = def.plots.filter((p) => !p.colorFn && !p.colorsArr);
-    // Every value is escaped: settings come from saved state and from scripts (see coerceParams).
-    const field = (p) => {
-      const v = inst.params[p.key] ?? p.def;
-      const key = esc(p.key);
-      if (p.type === 'select') {
-        return `<select data-param="${key}">${(p.options || []).map((o) => `<option value="${esc(o)}"${o === v ? ' selected' : ''}>${esc(optionLabel(p, o))}</option>`).join('')}</select>`;
-      }
-      if (p.type === 'bool') return `<input type="checkbox" data-param="${key}"${v ? ' checked' : ''}>`;
-      if (p.type === 'color') return `<input type="color" data-param="${key}" value="${esc(coerceParam(v, p))}">`;
-      if (p.type === 'text') return `<input type="text" data-param="${key}" value="${esc(v)}">`;
-      return `<input type="number" data-param="${key}" value="${esc(v)}" min="${esc(p.min)}" max="${esc(p.max)}" step="${esc(p.step)}">`;
-    };
+    const colorPlots = def.plots.filter((p) => p.editable !== false && !p.colorFn && !p.colorsArr);
+    el.classList.toggle('script-settings-grouped', settingsLayout(def.params).grouped);
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-labelledby', 'study-settings-title');
+    // The reusable renderer escapes script metadata and keeps the existing data-param edit path.
     el.innerHTML = `
-      <div class="pop-title">${esc(def.name)}</div>
-      ${def.params.map((p) => `<label class="pop-field"><span>${esc(p.label)}</span>${field(p)}</label>`).join('')}
+      <div class="pop-title" id="study-settings-title">${esc(def.name)}</div>
+      ${renderSettingsInputs(def.params, inst.params, { optionLabel, normalizeColorInput })}
       ${colorPlots.map((p) => `
         <label class="pop-field"><span>${t('chart.plotColor', { title: esc(p.title) })}</span>
-          <input type="color" data-color="${esc(p.key)}" value="${/^#[0-9a-f]{6}$/i.test(plotColor(inst, p)) ? plotColor(inst, p) : '#4FA3F7'}">
+          <input type="color" data-color="${esc(p.key)}" aria-label="${esc(t('chart.plotColor', { title: p.title }))}" title="${esc(t('chart.plotColor', { title: p.title }))}" value="${normalizeColorInput(plotColor(inst, p)) || '#4FA3F7'}">
         </label>`).join('')}
       ${!def.params.length && !colorPlots.length ? `<p class="pop-note">${t('chart.noSettings')}</p>` : ''}
       <div class="pop-actions">
@@ -2600,9 +2603,9 @@ export class ChartView {
     el.hidden = false;
     settings.view = this;
     settings.id = id;
-    const r = anchor.getBoundingClientRect();
-    el.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - el.offsetWidth - 12))}px`;
-    el.style.top = `${Math.max(8, Math.min(r.bottom + 6, window.innerHeight - el.offsetHeight - 12))}px`;
+    settings.anchor = anchor;
+    positionSettingsPanel(el, anchor, { width: window.innerWidth, height: window.innerHeight });
+    el.querySelector('input, select, textarea, button')?.focus({ preventScroll: true });
   }
 
   onSettingsInput(id, t) {
@@ -2611,23 +2614,21 @@ export class ChartView {
     if (t.dataset.param) {
       const spec = entry.def.params.find((p) => p.key === t.dataset.param);
       if (!spec) return;
-      let v;
-      if (spec.type === 'bool') v = t.checked;
-      else if (spec.type === 'color') v = coerceParam(t.value, spec);
-      else if (spec.type === 'select' || spec.type === 'text') v = t.value.slice(0, LIMITS.text);
-      else {
-        v = Number(t.value);
-        if (t.value === '' || !Number.isFinite(v) || v < spec.min || v > spec.max) return;
-        if (spec.step >= 1) v = Math.round(v);
-      }
+      const v = readSettingsInput(spec, t, { normalizeColorInput, textLimit: LIMITS.text });
+      t.setAttribute('aria-invalid', String(v === undefined));
+      const current = Object.hasOwn(entry.inst.params, spec.key) ? entry.inst.params[spec.key] : undefined;
+      if (v === undefined || v === (current ?? spec.def)) return;
       entry.inst.params[spec.key] = v;
       if (this.bars.length) this.computeAndSet(entry);
       const name = entry.row?.querySelector('.lg-name');
       if (name) name.textContent = this.entryLabel(entry);
     } else if (t.dataset.color) {
-      entry.inst.colors = { ...entry.inst.colors, [t.dataset.color]: t.value };
-      entry.series.find((x) => x.plot.key === t.dataset.color)?.api.applyOptions({ color: t.value });
-    }
+      const plot = entry.def.plots.find((p) => p.key === t.dataset.color && p.editable !== false && !p.colorFn && !p.colorsArr);
+      const color = normalizeColorInput(t.value);
+      if (!plot || !color || color === entry.inst.colors?.[plot.key]) return;
+      entry.inst.colors = { ...entry.inst.colors, [plot.key]: color };
+      entry.series.find((x) => x.plot.key === plot.key)?.api.applyOptions({ color });
+    } else return;
     this.updateLegend(this.lastCrosshair);
     this.hooks.onChange?.(this);
   }
